@@ -11,23 +11,28 @@ class PureExplicitPolicy(SwitchingPolicyOutboundPort):
         forced_answer_token_limit: int,
     ) -> None:
         self.inject_token_ids = list(inject_token_ids)
-        self.max_answer_tokens = forced_answer_token_limit
+        self.reserved_steps = (
+            len(self.inject_token_ids) + forced_answer_token_limit
+            if self.inject_token_ids
+            else 0
+        )
         self.has_injected = False
 
     def reset(self) -> None:
         self.has_injected = False
 
     def decide(self, state: StepState) -> PolicyDecision:
-        if state.step > state.max_steps:
-            return PolicyDecision(mode=ThinkingMode.STOP)
+        assert self.reserved_steps < state.max_steps
 
-        if self.inject_token_ids and not self.has_injected:
-            reserved_steps = len(self.inject_token_ids) + self.max_answer_tokens
-            if state.step > state.max_steps - reserved_steps:
-                self.has_injected = True
-                return PolicyDecision(
-                    mode=ThinkingMode.INJECT,
-                    inject_token_ids=list(self.inject_token_ids),
-                )
+        if (
+            self.inject_token_ids
+            and not self.has_injected
+            and state.step > state.max_steps - self.reserved_steps
+        ):
+            self.has_injected = True
+            return PolicyDecision(
+                mode=ThinkingMode.INJECT,
+                inject_token_ids=list(self.inject_token_ids),
+            )
 
         return PolicyDecision(mode=ThinkingMode.EXPLICIT)

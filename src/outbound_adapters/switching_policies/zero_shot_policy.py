@@ -11,20 +11,23 @@ class ZeroShotPolicy(SwitchingPolicyOutboundPort):
         forced_answer_token_limit: int,
     ) -> None:
         self.inject_token_ids = list(inject_token_ids)
-        self.max_answer_tokens = forced_answer_token_limit
+        self.total_allowed_steps = (
+            len(self.inject_token_ids) + forced_answer_token_limit
+        )
 
     def reset(self) -> None:
         pass
 
     def decide(self, state: StepState) -> PolicyDecision:
+        assert self.total_allowed_steps <= state.max_steps
+
         if state.step == 1 and self.inject_token_ids:
             return PolicyDecision(
                 mode=ThinkingMode.INJECT,
                 inject_token_ids=list(self.inject_token_ids),
             )
 
-        total_allowed_steps = len(self.inject_token_ids) + self.max_answer_tokens
-        if state.step > total_allowed_steps:
+        if state.step > self.total_allowed_steps:
             return PolicyDecision(mode=ThinkingMode.STOP)
 
         return PolicyDecision(mode=ThinkingMode.EXPLICIT)
