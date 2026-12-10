@@ -1,0 +1,9 @@
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class BenchmarkSample:
+    sample_id: str
+    question: str
+    options: dict[str, str]
+    answer_key: str

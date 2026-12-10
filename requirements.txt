@@ -1,0 +1,7 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.5.0
+transformers>=4.51.0
+accelerate>=1.0.0
+datasets>=3.0.0
+tqdm>=4.66.0
+pytest>=8.0.0
