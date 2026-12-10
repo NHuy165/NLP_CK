@@ -5,13 +5,11 @@ from src.domain.interfaces.data_payload import DataPayload
 
 class DataOpsOutboundPort(ABC):
     @abstractmethod
-    def sample_token(self, logits: DataPayload, *args, **kwargs) -> int:
+    def sample_token(self, logits: DataPayload) -> int:
         pass
 
     @abstractmethod
-    def compute_entropy(
-        self, logits: DataPayload, max_candidates: int | None = None
-    ) -> float:
+    def compute_entropy(self, logits: DataPayload) -> float:
         pass
 
     @abstractmethod
