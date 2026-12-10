@@ -1,6 +1,6 @@
 from abc import abstractmethod
-from typing import Any
 
+from src.domain.data_structures.generation_input import GenerationInput
 from src.domain.data_structures.generation_output import GenerationOutput
 from src.domain.ports.inbound.inference_engine import InferenceEngineInboundPort
 from src.domain.ports.outbound.data_ops import DataOpsOutboundPort
@@ -18,12 +18,12 @@ class HybridInferenceEngine(InferenceEngineInboundPort):
         tensor_ops: DataOpsOutboundPort,
         policy: SwitchingPolicyOutboundPort,
         latent_stepper: LatentStepperOutboundPort | None = None,
-    ):
+    ) -> None:
         self.model = model_port
         self.ops = tensor_ops
         self.policy = policy
         self.latent_stepper = latent_stepper
 
     @abstractmethod
-    def generate(self, prompt: str, *args: Any, **kwargs: Any) -> GenerationOutput:
+    def generate(self, generation_input: GenerationInput) -> GenerationOutput:
         pass
