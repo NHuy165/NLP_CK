@@ -1,0 +1,30 @@
+from src.domain.data_structures.policy_decision import PolicyDecision
+from src.domain.data_structures.step_state import StepState
+from src.domain.data_structures.thinking_mode import ThinkingMode
+from src.domain.ports.outbound.switching_policy import SwitchingPolicyOutboundPort
+
+
+class ZeroShotPolicy(SwitchingPolicyOutboundPort):
+    def __init__(
+        self,
+        inject_token_ids: list[int],
+        max_answer_tokens: int,
+    ) -> None:
+        self.inject_token_ids = list(inject_token_ids)
+        self.max_answer_tokens = max_answer_tokens
+
+    def reset(self) -> None:
+        pass
+
+    def decide(self, state: StepState) -> PolicyDecision:
+        if state.step == 1 and self.inject_token_ids:
+            return PolicyDecision(
+                mode=ThinkingMode.INJECT,
+                inject_token_ids=list(self.inject_token_ids),
+            )
+
+        total_allowed_steps = len(self.inject_token_ids) + self.max_answer_tokens
+        if state.step > total_allowed_steps:
+            return PolicyDecision(mode=ThinkingMode.STOP)
+
+        return PolicyDecision(mode=ThinkingMode.EXPLICIT)
