@@ -8,10 +8,10 @@ class ZeroShotPolicy(SwitchingPolicyOutboundPort):
     def __init__(
         self,
         inject_token_ids: list[int],
-        max_answer_tokens: int,
+        forced_answer_token_limit: int,
     ) -> None:
         self.inject_token_ids = list(inject_token_ids)
-        self.max_answer_tokens = max_answer_tokens
+        self.max_answer_tokens = forced_answer_token_limit
 
     def reset(self) -> None:
         pass
