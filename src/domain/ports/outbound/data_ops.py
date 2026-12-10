@@ -5,10 +5,7 @@ from src.domain.interfaces.data_payload import DataPayload
 
 class DataOpsOutboundPort(ABC):
     @abstractmethod
-    def sample_token(
-        self, logits: DataPayload, *args, **kwargs
-    ) -> tuple[int, DataPayload]:
-        """Trả về (token_id, token_embedding)."""
+    def sample_token(self, logits: DataPayload, *args, **kwargs) -> int:
         pass
 
     @abstractmethod
@@ -16,5 +13,5 @@ class DataOpsOutboundPort(ABC):
         pass
 
     @abstractmethod
-    def is_stop_token(self, token_id: int) -> bool:
+    def tokens_to_payload(self, token_ids: list[int]) -> DataPayload:
         pass

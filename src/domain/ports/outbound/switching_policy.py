@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
+from src.domain.data_structures.policy_decision import PolicyDecision
 from src.domain.data_structures.step_state import StepState
-from src.domain.data_structures.thinking_mode import ThinkingMode
 
 
 class SwitchingPolicyOutboundPort(ABC):
@@ -12,5 +12,5 @@ class SwitchingPolicyOutboundPort(ABC):
         pass
 
     @abstractmethod
-    def decide(self, state: StepState) -> ThinkingMode:
+    def decide(self, state: StepState) -> PolicyDecision:
         pass

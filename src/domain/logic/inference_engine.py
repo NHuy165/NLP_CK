@@ -1,0 +1,164 @@
+from dataclasses import dataclass, field
+
+from src.domain.data_structures.generation_input import GenerationInput
+from src.domain.data_structures.generation_output import GenerationOutput
+from src.domain.data_structures.step_state import StepState
+from src.domain.data_structures.thinking_mode import ThinkingMode
+from src.domain.interfaces.data_payload import DataPayload
+from src.domain.ports.inbound.inference_engine import InferenceEngineInboundPort
+from src.domain.ports.outbound.data_ops import DataOpsOutboundPort
+from src.domain.ports.outbound.latent_stepper import LatentStepperOutboundPort
+from src.domain.ports.outbound.model import ModelOutboundPort
+from src.domain.ports.outbound.switching_policy import SwitchingPolicyOutboundPort
+
+
+class InferenceEngine(InferenceEngineInboundPort):
+    @dataclass
+    class _GenerationSession:
+        logits: DataPayload
+        past_context: DataPayload
+        max_steps: int
+        generated_ids: list[int] = field(default_factory=list)
+        injection_queue: list[int] = field(default_factory=list)
+        current_mode: ThinkingMode | None = None
+        dwell_steps: int = 0
+        latent_steps: int = 0
+
+    def __init__(
+        self,
+        model: ModelOutboundPort,
+        data_ops: DataOpsOutboundPort,
+        policy: SwitchingPolicyOutboundPort,
+        latent_stepper: LatentStepperOutboundPort | None = None,
+    ) -> None:
+        self.model = model
+        self.data_ops = data_ops
+        self.policy = policy
+        self.latent_stepper = latent_stepper
+
+    def generate(self, generation_input: GenerationInput) -> GenerationOutput:
+        session = self._prefill(generation_input)
+
+        for step in range(1, generation_input.max_steps + 1):
+            if self._step_once(step, session):
+                break
+
+        return self._build_output(session)
+
+    def _prefill(self, input_data: GenerationInput) -> _GenerationSession:
+        """
+        Chuẩn bị cho câu hỏi mới:
+            - Reset các states.
+            - Mã hóa prompt thành tensor ID.
+            - Đẩy ID qua model nhận logits và past_context.
+            - Gói tất cả vào _GenerationSession.
+        """
+
+        self.policy.reset()
+        if self.latent_stepper is not None:
+            self.latent_stepper.reset()
+
+        prompt_ids = self.model.encode(input_data.prompt)
+        logits, past_context = self.model.forward_tokens(prompt_ids, past_context=None)
+
+        return self._GenerationSession(
+            logits=logits,
+            past_context=past_context,
+            max_steps=input_data.max_steps,
+        )
+
+    def _step_once(self, step: int, session: _GenerationSession) -> bool:
+        """
+        Thực thi 1 bước tiến trình của mô hình. Trả về True nếu cần dừng vòng lặp:
+            - Ưu tiên 1: Lấy token trong injection_queue nạp vào model.
+            - Ưu tiên 2: Đóng gói trạng thái và hỏi policy, nếu STOP thì trả về True. Nếu INJECT thì nhét token cần inject vào injection_queue và nạp token đầu tiên.
+            - Ưu tiên 3: Nếu EXPLICIT hoặc LATENT thì cập nhật trạng thái rồi thực thi bước suy nghĩ.
+        """
+
+        if session.injection_queue:
+            return self._advance_with_token(
+                token_id=session.injection_queue.pop(0),
+                session=session,
+            )
+
+        state = self._build_step_state(step, session)
+        decision = self.policy.decide(state)
+
+        if decision.mode == ThinkingMode.STOP:
+            return True
+
+        if decision.mode == ThinkingMode.INJECT:
+            if not decision.inject_token_ids:
+                return False
+
+            session.current_mode = ThinkingMode.EXPLICIT
+            session.injection_queue.extend(decision.inject_token_ids)
+            return self._advance_with_token(session.injection_queue.pop(0), session)
+
+        self._apply_mode_transition(decision.mode, state, session)
+
+        return self._execute_thinking_step(state, session)
+
+    def _build_step_state(self, step: int, session: _GenerationSession) -> StepState:
+        return StepState(
+            step=step,
+            max_steps=session.max_steps,
+            logits=session.logits,
+            entropy=self.data_ops.compute_entropy(session.logits),
+            current_mode=session.current_mode,
+            dwell_steps=session.dwell_steps,
+            last_token_id=session.generated_ids[-1] if session.generated_ids else None,
+        )
+
+    def _apply_mode_transition(
+        self, next_mode: ThinkingMode, state: StepState, session: _GenerationSession
+    ) -> None:
+        is_switched = (
+            session.current_mode is not None and next_mode != session.current_mode
+        )
+        session.dwell_steps = 0 if is_switched else session.dwell_steps + 1
+        session.current_mode = next_mode
+
+        state.current_mode = next_mode
+        state.is_mode_switched = is_switched
+        state.dwell_steps = session.dwell_steps
+
+    def _execute_thinking_step(
+        self, state: StepState, session: _GenerationSession
+    ) -> bool:
+        if state.current_mode == ThinkingMode.EXPLICIT:
+            next_token_id = self.data_ops.sample_token(session.logits)
+            return self._advance_with_token(next_token_id, session)
+
+        assert self.latent_stepper is not None
+
+        next_embed = self.latent_stepper.compute_next_embed(state)
+        session.logits, session.past_context = self.model.forward_embeds(
+            next_embed, session.past_context
+        )
+        session.latent_steps += 1
+        return False
+
+    def _advance_with_token(self, token_id: int, session: _GenerationSession) -> bool:
+        """
+        Thực hiện việc sinh token trong mode Explicit Thinking hoặc xử lí token trong injection_queue:
+            - Lưu token vào danh sách kết quả.
+            - Kiểm tra stop token, nếu không thì tạo payload và đẩy qua model.
+        """
+
+        session.generated_ids.append(token_id)
+        if self.model.is_stop_token(token_id):
+            return True
+
+        token_payload = self.data_ops.tokens_to_payload([token_id])
+        session.logits, session.past_context = self.model.forward_tokens(
+            token_payload, session.past_context
+        )
+        return False
+
+    def _build_output(self, session: _GenerationSession) -> GenerationOutput:
+        return GenerationOutput(
+            text=self.model.decode(session.generated_ids),
+            explicit_tokens=len(session.generated_ids),
+            latent_steps=session.latent_steps,
+        )

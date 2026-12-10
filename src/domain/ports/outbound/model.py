@@ -15,15 +15,24 @@ class ModelOutboundPort(ABC):
         pass
 
     @abstractmethod
-    def forward_ids(
-        self, input_ids: DataPayload, kv_cache: DataPayload | None = None
+    def embed_tokens(self, token_ids: DataPayload) -> DataPayload:
+        pass
+
+    @abstractmethod
+    def forward_tokens(
+        self, token_ids: DataPayload, past_context: DataPayload | None = None
     ) -> tuple[DataPayload, DataPayload]:
-        """Trả về (logits, updated_kv_cache)."""
+        """
+        Trả về logits dự đoán từ tiếp theo và past_context được cập nhật.
+        """
         pass
 
     @abstractmethod
     def forward_embeds(
-        self, inputs_embeds: DataPayload, kv_cache: DataPayload | None = None
+        self, token_embeds: DataPayload, past_context: DataPayload | None = None
     ) -> tuple[DataPayload, DataPayload]:
-        """Trả về (logits, updated_kv_cache)."""
+        pass
+
+    @abstractmethod
+    def is_stop_token(self, token_id: int) -> bool:
         pass

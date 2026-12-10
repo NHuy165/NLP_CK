@@ -1,5 +1,4 @@
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass
 
 from src.domain.data_structures.thinking_mode import ThinkingMode
 from src.domain.interfaces.data_payload import DataPayload
@@ -7,12 +6,14 @@ from src.domain.interfaces.data_payload import DataPayload
 
 @dataclass
 class StepState:
-    step_idx: int
+    step: int
+    max_steps: int
     logits: DataPayload
-    current_mode: ThinkingMode
-    explicit_tokens_count: int
-    latent_steps_count: int
-    dwell_steps: int = 0  # Delta t: số bước liên tiếp giữ nguyên mode hiện tại
-    switch_count: int = 0  # C: tổng số lần chuyển mode
-    hidden_state: DataPayload | None = None
-    history: dict[str, Any] = field(default_factory=dict)
+    entropy: float
+    current_mode: ThinkingMode | None
+    is_mode_switched: bool = False
+    dwell_steps: int = 0
+    last_token_id: int | None = None
+
+    def __post_init__(self) -> None:
+        assert self.current_mode is not None or self.step == 1
