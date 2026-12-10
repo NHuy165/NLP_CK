@@ -18,6 +18,9 @@ class InferenceEngine(InferenceEngineInboundPort):
         logits: DataPayload
         past_context: DataPayload
         max_steps: int
+        temperature: float
+        max_candidate_tokens: int
+        cumulative_prob_threshold: float
         generated_ids: list[int] = field(default_factory=list)
         injection_queue: list[int] = field(default_factory=list)
         current_mode: ThinkingMode | None = None
@@ -65,6 +68,9 @@ class InferenceEngine(InferenceEngineInboundPort):
             logits=logits,
             past_context=past_context,
             max_steps=input_data.max_steps,
+            temperature=input_data.temperature,
+            max_candidate_tokens=input_data.max_candidate_tokens,
+            cumulative_prob_threshold=input_data.cumulative_prob_threshold,
         )
 
     def _step_once(self, step: int, session: _GenerationSession) -> bool:
@@ -127,7 +133,12 @@ class InferenceEngine(InferenceEngineInboundPort):
         self, state: StepState, session: _GenerationSession
     ) -> bool:
         if state.current_mode == ThinkingMode.EXPLICIT:
-            next_token_id = self.data_ops.sample_token(session.logits)
+            next_token_id = self.data_ops.sample_token(
+                logits=session.logits,
+                temperature=session.temperature,
+                max_candidate_tokens=session.max_candidate_tokens,
+                cumulative_prob_threshold=session.cumulative_prob_threshold,
+            )
             return self._advance_with_token(next_token_id, session)
 
         assert self.latent_stepper is not None

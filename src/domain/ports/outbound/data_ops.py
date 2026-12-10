@@ -5,7 +5,13 @@ from src.domain.interfaces.data_payload import DataPayload
 
 class DataOpsOutboundPort(ABC):
     @abstractmethod
-    def sample_token(self, logits: DataPayload) -> int:
+    def sample_token(
+        self,
+        logits: DataPayload,
+        temperature: float,
+        max_candidate_tokens: int,
+        cumulative_prob_threshold: float,
+    ) -> int:
         """
         Nhận vào logits, đổi logits thành probabilities và bốc thăm ra 1 ID dựa vào probabilities.
         """
