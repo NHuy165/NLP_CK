@@ -6,10 +6,16 @@ from src.domain.interfaces.data_payload import DataPayload
 class DataOpsOutboundPort(ABC):
     @abstractmethod
     def sample_token(self, logits: DataPayload) -> int:
+        """
+        Nhận vào logits, đổi logits thành probabilities và bốc thăm ra 1 ID dựa vào probabilities.
+        """
         pass
 
     @abstractmethod
     def compute_entropy(self, logits: DataPayload) -> float:
+        """
+        Nhận vào logits, đổi logits thành probabilities và tính entropy.
+        """
         pass
 
     @abstractmethod
@@ -24,6 +30,9 @@ class DataOpsOutboundPort(ABC):
         max_candidate_tokens: int,
         cumulative_prob_threshold: float,
     ) -> tuple[DataPayload, DataPayload]:
+        """
+        Nhận vào logits, đổi logits thành probabilities và loại bỏ những từ quá vô lí. Trả về trọng số và các IDs được chọn.
+        """
         pass
 
     @abstractmethod
@@ -32,4 +41,7 @@ class DataOpsOutboundPort(ABC):
         weights: DataPayload,
         embeds: DataPayload,
     ) -> DataPayload:
+        """
+        Trộn các vector với weight tương ứng (dựa trên probabilities) thành một vector duy nhất.
+        """
         pass

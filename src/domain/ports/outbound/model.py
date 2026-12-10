@@ -16,6 +16,9 @@ class ModelOutboundPort(ABC):
 
     @abstractmethod
     def embed_tokens(self, token_ids: DataPayload) -> DataPayload:
+        """
+        Chuyển từ token ids sang vector embeddings.
+        """
         pass
 
     @abstractmethod
@@ -23,7 +26,7 @@ class ModelOutboundPort(ABC):
         self, token_ids: DataPayload, past_context: DataPayload | None = None
     ) -> tuple[DataPayload, DataPayload]:
         """
-        Trả về logits dự đoán từ tiếp theo và past_context được cập nhật.
+        Nhận token IDs, embed thành vector embeddings, sau đó đưa qua toàn bộ tầng Tranformer cập nhật past_context, và chấm điểm toàn bộ từ điển cho ra logits mới.
         """
         pass
 
@@ -31,6 +34,9 @@ class ModelOutboundPort(ABC):
     def forward_embeds(
         self, token_embeds: DataPayload, past_context: DataPayload | None = None
     ) -> tuple[DataPayload, DataPayload]:
+        """
+        Tương tự như forward_tokens nhưng bỏ qua bước embed đầu và nhận vào vector embeddings sẵn.
+        """
         pass
 
     @abstractmethod
