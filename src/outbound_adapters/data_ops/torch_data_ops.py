@@ -1,0 +1,178 @@
+import torch
+from torch.distributions import Dirichlet
+
+from src.data_payload.torch_data_payload import TorchDataPayload
+from src.domain.interfaces.data_payload import DataPayload
+from src.domain.ports.outbound.data_ops import DataOpsOutboundPort
+
+
+class TorchDataOps(DataOpsOutboundPort):
+    def __init__(
+        self,
+        device: torch.device | str,
+        prob_dtype: torch.dtype,
+    ) -> None:
+        self.device = torch.device(device)
+        self.prob_dtype = prob_dtype
+
+    def sample_token(
+        self,
+        logits: DataPayload,
+        temperature: float,
+        max_candidate_tokens: int,
+        cumulative_prob_threshold: float,
+    ) -> int:
+        assert isinstance(logits, TorchDataPayload)
+        assert temperature >= 0.0
+        assert max_candidate_tokens >= 1
+        assert 0.0 < cumulative_prob_threshold <= 1.0
+
+        logits_1d = logits.as_tensor()
+        assert logits_1d.ndim == 1
+
+        if temperature == 0.0 or max_candidate_tokens == 1:
+            return int(torch.argmax(logits_1d).item())
+
+        probs, token_ids = self._select_truncated_distribution(
+            logits_1d=logits_1d.to(dtype=self.prob_dtype),
+            temperature=temperature,
+            max_candidate_tokens=max_candidate_tokens,
+            cumulative_prob_threshold=cumulative_prob_threshold,
+        )
+        sampled_idx = int(torch.multinomial(probs, num_samples=1).item())
+        return int(token_ids[sampled_idx].item())
+
+    def compute_entropy(self, logits: DataPayload) -> float:
+        assert isinstance(logits, TorchDataPayload)
+        logits_1d = logits.as_tensor()
+        assert logits_1d.ndim == 1
+
+        # arXiv:2505.15778 Eq. (6): Shannon entropy over full vocabulary distribution
+        log_probs = torch.log_softmax(logits_1d.to(dtype=self.prob_dtype), dim=-1)
+        probs = torch.exp(log_probs)
+        entropy = -(probs * log_probs).sum()
+        return float(entropy.item())
+
+    def tokens_to_payload(self, token_ids: list[int]) -> DataPayload:
+        assert len(token_ids) >= 1
+        # Convention: token ID sequences for model forward are always 2D [1, seq_len]
+        tensor = torch.tensor([token_ids], dtype=torch.long, device=self.device)
+        return TorchDataPayload(data=tensor)
+
+    def extract_concept_candidates(
+        self,
+        logits: DataPayload,
+        temperature: float,
+        max_candidate_tokens: int,
+        cumulative_prob_threshold: float,
+    ) -> tuple[DataPayload, DataPayload]:
+        assert isinstance(logits, TorchDataPayload)
+        assert temperature > 0.0
+        assert max_candidate_tokens >= 1
+        assert 0.0 < cumulative_prob_threshold <= 1.0
+
+        logits_1d = logits.as_tensor()
+        assert logits_1d.ndim == 1
+
+        probs, token_ids = self._select_truncated_distribution(
+            logits_1d=logits_1d.to(dtype=self.prob_dtype),
+            temperature=temperature,
+            max_candidate_tokens=max_candidate_tokens,
+            cumulative_prob_threshold=cumulative_prob_threshold,
+        )
+        return TorchDataPayload(data=probs), TorchDataPayload(data=token_ids)
+
+    def compute_weighted_embedding(
+        self,
+        weights: DataPayload,
+        embeds: DataPayload,
+    ) -> DataPayload:
+        assert isinstance(weights, TorchDataPayload)
+        assert isinstance(embeds, TorchDataPayload)
+
+        weight_tensor = weights.as_tensor()
+        embed_tensor = embeds.as_tensor()
+        assert weight_tensor.ndim == 1
+        assert embed_tensor.ndim == 2
+        assert weight_tensor.shape[0] == embed_tensor.shape[0]
+
+        # arXiv:2505.15778 Eq. (5): weighted sum over candidate embeddings -> [1, 1, hidden_size]
+        weighted = torch.matmul(
+            weight_tensor.to(dtype=self.prob_dtype).unsqueeze(0),
+            embed_tensor.to(dtype=self.prob_dtype),
+        )
+        next_embed = weighted.unsqueeze(0).to(dtype=embed_tensor.dtype)
+        return TorchDataPayload(data=next_embed)
+
+    def sample_gumbel_softmax_weights(
+        self,
+        weights: DataPayload,
+        gumbel_temperature: float,
+    ) -> DataPayload:
+        assert isinstance(weights, TorchDataPayload)
+        assert gumbel_temperature > 0.0
+
+        probs = weights.as_tensor().to(dtype=self.prob_dtype)
+        assert probs.ndim == 1
+
+        if probs.shape[0] == 1:
+            return TorchDataPayload(data=torch.ones_like(probs))
+
+        # arXiv:2508.03440 Eq. (4): Gumbel-Softmax perturbation; tiny clamp avoids log(0) (unspecified in paper)
+        eps = torch.finfo(self.prob_dtype).tiny
+        uniform = torch.rand_like(probs).clamp(min=eps, max=1.0 - eps)
+        gumbel_noise = -torch.log(-torch.log(uniform))
+        log_probs = torch.log(probs.clamp(min=eps))
+        perturbed = torch.softmax(
+            (log_probs + gumbel_noise) / gumbel_temperature,
+            dim=-1,
+        )
+        return TorchDataPayload(data=perturbed)
+
+    def sample_dirichlet_weights(
+        self,
+        weights: DataPayload,
+        concentration_scale: float,
+    ) -> DataPayload:
+        assert isinstance(weights, TorchDataPayload)
+        assert concentration_scale > 0.0
+
+        probs = weights.as_tensor().to(dtype=self.prob_dtype)
+        assert probs.ndim == 1
+
+        if probs.shape[0] == 1:
+            return TorchDataPayload(data=torch.ones_like(probs))
+
+        # arXiv:2508.03440 Sec. 5.1.1: Dir(gamma * p); min clamp avoids zero concentration (unspecified in paper)
+        eps = torch.finfo(self.prob_dtype).tiny
+        concentration = (probs * concentration_scale).clamp(min=eps)
+        sampled = Dirichlet(concentration).sample()
+        return TorchDataPayload(data=sampled)
+
+    def _select_truncated_distribution(
+        self,
+        logits_1d: torch.Tensor,
+        temperature: float,
+        max_candidate_tokens: int,
+        cumulative_prob_threshold: float,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        # Paper specifies both top-k and top-p (Sec. 4.2) without pseudocode; we apply top-k then top-p truncation
+        scaled_logits = logits_1d / temperature
+        vocab_size = scaled_logits.shape[0]
+        effective_k = min(max_candidate_tokens, vocab_size)
+
+        top_logits, top_indices = torch.topk(scaled_logits, k=effective_k, dim=-1)
+        top_probs = torch.softmax(top_logits, dim=-1)
+
+        if cumulative_prob_threshold < 1.0 and effective_k > 1:
+            cumulative_probs = torch.cumsum(top_probs, dim=-1)
+            keep_mask = cumulative_probs <= cumulative_prob_threshold
+            keep_mask[0] = True
+            first_exceed_indices = (~keep_mask).nonzero(as_tuple=False)
+            if first_exceed_indices.numel() > 0:
+                cutoff = int(first_exceed_indices[0].item()) + 1
+                top_probs = top_probs[:cutoff]
+                top_indices = top_indices[:cutoff]
+
+        normalized_probs = top_probs / top_probs.sum()
+        return normalized_probs, top_indices
