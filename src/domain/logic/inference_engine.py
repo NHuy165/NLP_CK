@@ -27,6 +27,12 @@ class InferenceEngine(InferenceEngineInboundPort):
         current_mode: ThinkingMode | None = None
         dwell_steps: int = 0
         latent_steps: int = 0
+        latent_to_explicit_switches: int = 0
+        explicit_to_latent_switches: int = 0
+        latent_entropy_sum: float = 0.0
+        explicit_entropy_sum: float = 0.0
+        explicit_decision_steps: int = 0
+        answer_start_idx: int | None = None
 
     def __init__(
         self,
@@ -51,11 +57,11 @@ class InferenceEngine(InferenceEngineInboundPort):
 
     def _prefill(self, input_data: GenerationInput) -> _GenerationSession:
         """
-        Chuẩn bị cho câu hỏi mới:
-            - Reset các states.
-            - Mã hóa prompt thành tensor ID.
-            - Đẩy ID qua model nhận logits và past_context.
-            - Gói tất cả vào _GenerationSession.
+                Chuẩn bị cho câu hỏi mới:
+        - Reset các states.
+        - Mã hóa prompt thành tensor ID.
+        - Đẩy ID qua model nhận logits và past_context.
+        - Gói tất cả vào _GenerationSession.
         """
 
         self.policy.reset()
@@ -96,8 +102,11 @@ class InferenceEngine(InferenceEngineInboundPort):
             return True
 
         self._apply_mode_transition(decision.mode, state, session)
+        self._record_step_entropy(decision.mode, state.entropy, session)
 
         if decision.action == StepAction.INJECT_TOKENS:
+            if session.answer_start_idx is None:
+                session.answer_start_idx = len(session.generated_ids)
             session.injection_queue.extend(decision.inject_token_ids)
             return self._advance_with_token(session.injection_queue.pop(0), session)
 
@@ -128,12 +137,27 @@ class InferenceEngine(InferenceEngineInboundPort):
         is_switched = (
             session.current_mode is not None and next_mode != session.current_mode
         )
+        if is_switched:
+            if next_mode == ThinkingMode.EXPLICIT:
+                session.latent_to_explicit_switches += 1
+            else:
+                session.explicit_to_latent_switches += 1
+
         session.dwell_steps = 0 if is_switched else session.dwell_steps + 1
         session.current_mode = next_mode
 
         state.current_mode = next_mode
         state.is_mode_switched = is_switched
         state.dwell_steps = session.dwell_steps
+
+    def _record_step_entropy(
+        self, mode: ThinkingMode, entropy: float, session: _GenerationSession
+    ) -> None:
+        if mode == ThinkingMode.LATENT:
+            session.latent_entropy_sum += entropy
+        else:
+            session.explicit_entropy_sum += entropy
+            session.explicit_decision_steps += 1
 
     def _execute_action(
         self, action: StepAction, state: StepState, session: _GenerationSession
@@ -194,8 +218,34 @@ class InferenceEngine(InferenceEngineInboundPort):
         return False
 
     def _build_output(self, session: _GenerationSession) -> GenerationOutput:
+        full_text = self.model.decode(session.generated_ids)
+        answer_segment = self._extract_answer_segment(full_text, session)
+        avg_latent_entropy = (
+            session.latent_entropy_sum / session.latent_steps
+            if session.latent_steps > 0
+            else 0.0
+        )
+        avg_explicit_entropy = (
+            session.explicit_entropy_sum / session.explicit_decision_steps
+            if session.explicit_decision_steps > 0
+            else 0.0
+        )
         return GenerationOutput(
-            text=self.model.decode(session.generated_ids),
+            text=full_text,
+            answer_segment=answer_segment,
             explicit_tokens=len(session.generated_ids),
             latent_steps=session.latent_steps,
+            latent_to_explicit_switches=session.latent_to_explicit_switches,
+            explicit_to_latent_switches=session.explicit_to_latent_switches,
+            avg_latent_entropy=avg_latent_entropy,
+            avg_explicit_entropy=avg_explicit_entropy,
         )
+
+    def _extract_answer_segment(
+        self, full_text: str, session: _GenerationSession
+    ) -> str:
+        if "</think>" in full_text:
+            return full_text.rsplit("</think>", maxsplit=1)[-1]
+        if session.answer_start_idx is not None:
+            return self.model.decode(session.generated_ids[session.answer_start_idx :])
+        return full_text

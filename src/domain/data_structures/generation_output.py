@@ -1,10 +1,13 @@
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass
 
 
-@dataclass
+@dataclass(frozen=True)
 class GenerationOutput:
     text: str
+    answer_segment: str
     explicit_tokens: int
     latent_steps: int
-    metadata: dict[str, Any] = field(default_factory=dict)
+    latent_to_explicit_switches: int
+    explicit_to_latent_switches: int
+    avg_latent_entropy: float
+    avg_explicit_entropy: float
