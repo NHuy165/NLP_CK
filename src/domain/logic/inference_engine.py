@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 
 from src.domain.data_structures.generation_input import GenerationInput
 from src.domain.data_structures.generation_output import GenerationOutput
+from src.domain.data_structures.step_action import StepAction
 from src.domain.data_structures.step_state import StepState
 from src.domain.data_structures.thinking_mode import ThinkingMode
 from src.domain.interfaces.data_payload import DataPayload
@@ -77,8 +78,8 @@ class InferenceEngine(InferenceEngineInboundPort):
         """
         Thực thi 1 bước tiến trình của mô hình. Trả về True nếu cần dừng vòng lặp:
             - Ưu tiên 1: Lấy token trong injection_queue nạp vào model.
-            - Ưu tiên 2: Đóng gói trạng thái và hỏi policy, nếu STOP thì trả về True. Nếu INJECT thì nhét token cần inject vào injection_queue và nạp token đầu tiên.
-            - Ưu tiên 3: Nếu EXPLICIT hoặc LATENT thì cập nhật trạng thái rồi thực thi bước suy nghĩ.
+            - Ưu tiên 2: Đóng gói trạng thái và hỏi policy, nếu action là STOP thì trả về True.
+            - Ưu tiên 3: Cập nhật chuyển đổi mode theo decision.mode, sau đó thực thi action (INJECT_TOKENS, SAMPLE_TOKEN, hoặc RUN_STEPPER).
         """
 
         if session.injection_queue:
@@ -90,20 +91,16 @@ class InferenceEngine(InferenceEngineInboundPort):
         state = self._build_step_state(step, session)
         decision = self.policy.decide(state)
 
-        if decision.mode == ThinkingMode.STOP:
+        if decision.action == StepAction.STOP:
             return True
-
-        if decision.mode == ThinkingMode.INJECT:
-            if not decision.inject_token_ids:
-                return False
-
-            session.current_mode = ThinkingMode.EXPLICIT
-            session.injection_queue.extend(decision.inject_token_ids)
-            return self._advance_with_token(session.injection_queue.pop(0), session)
 
         self._apply_mode_transition(decision.mode, state, session)
 
-        return self._execute_thinking_step(state, session)
+        if decision.action == StepAction.INJECT_TOKENS:
+            session.injection_queue.extend(decision.inject_token_ids)
+            return self._advance_with_token(session.injection_queue.pop(0), session)
+
+        return self._execute_action(decision.action, state, session)
 
     def _build_step_state(self, step: int, session: _GenerationSession) -> StepState:
         most_probable_token_id = self.data_ops.sample_token(
@@ -137,10 +134,10 @@ class InferenceEngine(InferenceEngineInboundPort):
         state.is_mode_switched = is_switched
         state.dwell_steps = session.dwell_steps
 
-    def _execute_thinking_step(
-        self, state: StepState, session: _GenerationSession
+    def _execute_action(
+        self, action: StepAction, state: StepState, session: _GenerationSession
     ) -> bool:
-        if state.current_mode == ThinkingMode.EXPLICIT:
+        if action == StepAction.SAMPLE_TOKEN:
             next_token_id = self.data_ops.sample_token(
                 logits=session.logits,
                 temperature=session.temperature,
@@ -149,6 +146,7 @@ class InferenceEngine(InferenceEngineInboundPort):
             )
             return self._advance_with_token(next_token_id, session)
 
+        assert action == StepAction.RUN_LATENT_STEPPER
         assert self.latent_stepper is not None
 
         next_embed = self.latent_stepper.compute_next_embed(state)

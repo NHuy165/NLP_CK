@@ -1,4 +1,5 @@
 from src.domain.data_structures.policy_decision import PolicyDecision
+from src.domain.data_structures.step_action import StepAction
 from src.domain.data_structures.step_state import StepState
 from src.domain.data_structures.thinking_mode import ThinkingMode
 from src.domain.ports.outbound.switching_policy import SwitchingPolicyOutboundPort
@@ -23,11 +24,20 @@ class ZeroShotPolicy(SwitchingPolicyOutboundPort):
 
         if state.step == 1 and self.inject_token_ids:
             return PolicyDecision(
-                mode=ThinkingMode.INJECT,
+                mode=ThinkingMode.EXPLICIT,
+                action=StepAction.INJECT_TOKENS,
                 inject_token_ids=list(self.inject_token_ids),
             )
 
         if state.step > self.total_allowed_steps:
-            return PolicyDecision(mode=ThinkingMode.STOP)
+            return PolicyDecision(
+                mode=ThinkingMode.EXPLICIT,
+                action=StepAction.STOP,
+                inject_token_ids=[],
+            )
 
-        return PolicyDecision(mode=ThinkingMode.EXPLICIT)
+        return PolicyDecision(
+            mode=ThinkingMode.EXPLICIT,
+            action=StepAction.SAMPLE_TOKEN,
+            inject_token_ids=[],
+        )
