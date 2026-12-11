@@ -106,12 +106,20 @@ class InferenceEngine(InferenceEngineInboundPort):
         return self._execute_thinking_step(state, session)
 
     def _build_step_state(self, step: int, session: _GenerationSession) -> StepState:
+        most_probable_token_id = self.data_ops.sample_token(
+            logits=session.logits,
+            temperature=0.0,
+            max_candidate_tokens=1,
+            cumulative_prob_threshold=1.0,
+        )
         return StepState(
             step=step,
             max_steps=session.max_steps,
             logits=session.logits,
             entropy=self.data_ops.compute_entropy(session.logits),
+            most_probable_token_id=most_probable_token_id,
             current_mode=session.current_mode,
+            is_mode_switched=False,
             dwell_steps=session.dwell_steps,
             last_token_id=session.generated_ids[-1] if session.generated_ids else None,
         )
