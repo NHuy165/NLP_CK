@@ -149,6 +149,68 @@ class TorchDataOps(DataOpsOutboundPort):
         sampled = Dirichlet(concentration).sample()
         return TorchDataPayload(data=sampled)
 
+    def compute_normalized_candidate_entropy(
+        self,
+        logits: DataPayload,
+        max_candidate_tokens: int,
+    ) -> float:
+        assert isinstance(logits, TorchDataPayload)
+        assert max_candidate_tokens >= 2
+
+        logits_1d = logits.as_tensor()
+        assert logits_1d.ndim == 1
+
+        effective_candidates = min(max_candidate_tokens, logits_1d.shape[0])
+        top_logits, _ = torch.topk(
+            logits_1d.to(dtype=self.prob_dtype),
+            k=effective_candidates,
+            dim=-1,
+        )
+        log_probs = torch.log_softmax(top_logits, dim=-1)
+        probs = torch.exp(log_probs)
+        entropy = -(probs * log_probs).sum()
+
+        max_entropy = torch.log(
+            torch.tensor(
+                float(effective_candidates),
+                dtype=self.prob_dtype,
+                device=self.device,
+            )
+        )
+        normalized_entropy = torch.clamp(entropy / max_entropy, min=0.0, max=1.0)
+        return float(normalized_entropy.item())
+
+    def apply_contrastive_regularization(
+        self,
+        soft_embedding: DataPayload,
+        dominant_embedding: DataPayload,
+        normalized_entropy: float,
+    ) -> DataPayload:
+        assert isinstance(soft_embedding, TorchDataPayload)
+        assert isinstance(dominant_embedding, TorchDataPayload)
+        assert 0.0 <= normalized_entropy <= 1.0
+
+        soft_tensor = soft_embedding.as_tensor()
+        dominant_tensor = dominant_embedding.as_tensor().to(
+            device=soft_tensor.device,
+            dtype=soft_tensor.dtype,
+        )
+        assert soft_tensor.ndim == 3 and soft_tensor.shape[0] == 1
+        assert soft_tensor.shape == dominant_tensor.shape
+
+        soft_fp = soft_tensor.to(dtype=self.prob_dtype)
+        dominant_fp = dominant_tensor.to(dtype=self.prob_dtype)
+
+        direction_diff = soft_fp - dominant_fp
+        diff_norm = torch.linalg.vector_norm(direction_diff, dim=-1, keepdim=True)
+        eps = torch.finfo(self.prob_dtype).tiny
+        unit_direction = direction_diff / (diff_norm + eps)
+
+        regularized_embedding = (
+            soft_fp + normalized_entropy * unit_direction * diff_norm
+        )
+        return TorchDataPayload(data=regularized_embedding.to(dtype=soft_tensor.dtype))
+
     def _select_truncated_distribution(
         self,
         logits_1d: torch.Tensor,

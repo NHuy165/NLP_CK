@@ -147,6 +147,25 @@ class InferenceEngine(InferenceEngineInboundPort):
             )
             return self._advance_with_token(next_token_id, session)
 
+        if action == StepAction.SAMPLE_AND_RUN_LATENT:
+            assert self.latent_stepper is not None
+            next_token_id = self.data_ops.sample_token(
+                logits=session.logits,
+                temperature=session.temperature,
+                max_candidate_tokens=session.max_candidate_tokens,
+                cumulative_prob_threshold=session.cumulative_prob_threshold,
+            )
+            session.generated_ids.append(next_token_id)
+            if self.model.is_stop_token(next_token_id):
+                return True
+
+            next_embed = self.latent_stepper.compute_next_embed(state)
+            session.logits, session.past_context = self.model.forward_embeds(
+                next_embed, session.past_context
+            )
+            session.latent_steps += 1
+            return False
+
         assert action == StepAction.RUN_LATENT_STEPPER
         assert self.latent_stepper is not None
 

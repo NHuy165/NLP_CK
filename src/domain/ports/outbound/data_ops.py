@@ -73,3 +73,26 @@ class DataOpsOutboundPort(ABC):
         Lấy mẫu trọng số mới từ phân phối Dirichlet(concentration_scale * weights).
         """
         pass
+
+    @abstractmethod
+    def compute_normalized_candidate_entropy(
+        self,
+        logits: DataPayload,
+        max_candidate_tokens: int,
+    ) -> float:
+        """
+        Tính Shannon entropy chuẩn hóa về [0, 1] trên tập max_candidate_tokens có xác suất cao nhất.
+        """
+        pass
+
+    @abstractmethod
+    def apply_contrastive_regularization(
+        self,
+        soft_embedding: DataPayload,
+        dominant_embedding: DataPayload,
+        normalized_entropy: float,
+    ) -> DataPayload:
+        """
+        Đẩy soft_embedding ra xa dominant_embedding theo tỷ lệ normalized_entropy.
+        """
+        pass
