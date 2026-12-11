@@ -83,6 +83,7 @@ class InferenceEngine(InferenceEngineInboundPort):
         """
 
         if session.injection_queue:
+            session.dwell_steps += 1
             return self._advance_with_token(
                 token_id=session.injection_queue.pop(0),
                 session=session,
