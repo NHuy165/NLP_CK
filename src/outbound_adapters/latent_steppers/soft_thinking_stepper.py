@@ -36,8 +36,12 @@ class SoftThinkingStepper(LatentStepperOutboundPort):
                 cumulative_prob_threshold=self.cumulative_prob_threshold,
             )
         )
+        final_weights = self._transform_weights(candidate_weights)
         candidate_embeds = self.model.embed_tokens(candidate_token_ids)
         return self.data_ops.compute_weighted_embedding(
-            weights=candidate_weights,
+            weights=final_weights,
             embeds=candidate_embeds,
         )
+
+    def _transform_weights(self, weights: DataPayload) -> DataPayload:
+        return weights

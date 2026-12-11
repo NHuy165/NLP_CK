@@ -51,3 +51,25 @@ class DataOpsOutboundPort(ABC):
         Trộn các vector với weight tương ứng (dựa trên probabilities) thành một vector duy nhất.
         """
         pass
+
+    @abstractmethod
+    def sample_gumbel_softmax_weights(
+        self,
+        weights: DataPayload,
+        gumbel_temperature: float,
+    ) -> DataPayload:
+        """
+        Áp dụng Gumbel-Softmax lên vector xác suất weights với nhiệt độ gumbel_temperature.
+        """
+        pass
+
+    @abstractmethod
+    def sample_dirichlet_weights(
+        self,
+        weights: DataPayload,
+        concentration_scale: float,
+    ) -> DataPayload:
+        """
+        Lấy mẫu trọng số mới từ phân phối Dirichlet(concentration_scale * weights).
+        """
+        pass
