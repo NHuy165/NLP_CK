@@ -1,7 +1,7 @@
 from src.domain.interfaces.data_payload import DataPayload
 from src.domain.ports.outbound.data_ops import DataOpsOutboundPort
 from src.domain.ports.outbound.model import ModelOutboundPort
-from src.outbound_adapters.latent_steppers.soft_thinking_stepper import (
+from src.outbound_adapters.latent_steppers.base.soft_thinking_stepper import (
     SoftThinkingStepper,
 )
 
