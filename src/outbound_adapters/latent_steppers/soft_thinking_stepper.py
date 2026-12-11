@@ -1,5 +1,4 @@
 from src.domain.data_structures.step_state import StepState
-from src.domain.data_structures.thinking_mode import ThinkingMode
 from src.domain.interfaces.data_payload import DataPayload
 from src.domain.ports.outbound.data_ops import DataOpsOutboundPort
 from src.domain.ports.outbound.latent_stepper import LatentStepperOutboundPort
@@ -26,7 +25,8 @@ class SoftThinkingStepper(LatentStepperOutboundPort):
         self.cumulative_prob_threshold = cumulative_prob_threshold
 
     def compute_next_embed(self, state: StepState) -> DataPayload:
-        assert state.current_mode == ThinkingMode.LATENT
+        # Không được assert mode là LATENT vì SwiReasoning gọi ở bước chuyển pha đầu tiên của EXPLICIT.
+        assert state.current_mode is not None
 
         candidate_weights, candidate_token_ids = (
             self.data_ops.extract_concept_candidates(
