@@ -1,5 +1,6 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-torch>=2.5.0
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch>=2.5.0+cu124; sys_platform == 'win32'
+torch>=2.5.0; sys_platform != 'win32'
 transformers>=4.51.0
 accelerate>=1.0.0
 datasets>=3.0.0
