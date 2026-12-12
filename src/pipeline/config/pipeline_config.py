@@ -19,7 +19,7 @@ from src.pipeline.config.modules.swireasoning_policy_config import (
     SwiReasoningPolicyConfig,
 )
 
-_POLICIES_WITHOUT_LATENT: set[PolicyName] = {
+POLICIES_WITHOUT_LATENT: set[PolicyName] = {
     PolicyName.ZERO_SHOT,
     PolicyName.PURE_EXPLICIT,
 }
@@ -44,7 +44,7 @@ class PipelineConfig:
     selar: SeLaRPolicyConfig = field(default_factory=SeLaRPolicyConfig)
 
     def __post_init__(self) -> None:
-        if self.policy_name in _POLICIES_WITHOUT_LATENT:
+        if self.policy_name in POLICIES_WITHOUT_LATENT:
             assert self.stepper.latent_stepper_name == LatentStepperName.NONE
             assert self.stepper.wrapper_name == StepperWrapperName.NONE
         else:
