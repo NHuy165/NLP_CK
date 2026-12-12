@@ -100,7 +100,9 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
                 use_cache=True,
             )
 
-        last_step_logits = outputs.logits[0, -1, :].detach()
+        last_step_logits = (
+            outputs.logits[0, -1, :].detach().to(device=self.input_device)
+        )
         assert last_step_logits.ndim == 1
 
         updated_cache = outputs.past_key_values

@@ -26,13 +26,12 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
 
     def _extract_from_answer_label(self, text: str) -> str | None:
         label_matches = re.findall(
-            rf"(?:final\s+answer\s+is|final\s+answer|answer)\s*[:\-]?\s*\(?([{self._choices_pattern}])\)?\b",
+            rf"\b(?i:final\s+answer(?:\s+is)?|answer(?:\s+is)?)\b[\s*]*[:\-]?[\s*]*(?i:option\s+)?[\(\$*]*([{self._choices_pattern}])(?![A-Za-z])",
             text,
-            flags=re.IGNORECASE,
         )
         if not label_matches:
             return None
-        return label_matches[-1].upper()
+        return label_matches[-1]
 
     def _parse_choice_from_content(self, content: str) -> str | None:
         cleaned = re.sub(
@@ -42,10 +41,9 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
         ).strip()
 
         choice_match = re.match(
-            rf"^\(?([{self._choices_pattern}])\)?(?:$|\.|[\:\)\-\s]+)",
+            rf"^(?i:option\s+)?[\(\$*]*([{self._choices_pattern}])(?![A-Za-z])",
             cleaned,
-            flags=re.IGNORECASE,
         )
         if choice_match:
-            return choice_match.group(1).upper()
+            return choice_match.group(1)
         return None

@@ -22,6 +22,7 @@ class BenchmarkRunner:
         temperature: float,
         max_candidate_tokens: int,
         cumulative_prob_threshold: float,
+        seed_sample_fn: Callable[[str], None] | None = None,
     ) -> None:
         self.engine = engine
         self.prompt_formatter = prompt_formatter
@@ -30,6 +31,7 @@ class BenchmarkRunner:
         self.temperature = temperature
         self.max_candidate_tokens = max_candidate_tokens
         self.cumulative_prob_threshold = cumulative_prob_threshold
+        self.seed_sample_fn = seed_sample_fn
 
     def run(
         self,
@@ -48,6 +50,9 @@ class BenchmarkRunner:
         return aggregate_benchmark_summary(results)
 
     def _evaluate_sample(self, sample: BenchmarkSample) -> SampleResult:
+        if self.seed_sample_fn is not None:
+            self.seed_sample_fn(sample.sample_id)
+
         generation_input = GenerationInput(
             prompt=self.prompt_formatter(sample),
             max_steps=self.max_steps,
@@ -70,6 +75,7 @@ class BenchmarkRunner:
             predicted_answer=predicted_answer,
             is_correct=is_correct,
             explicit_tokens=output.explicit_tokens,
+            explicit_steps=output.explicit_steps,
             latent_steps=output.latent_steps,
             latent_to_explicit_switches=output.latent_to_explicit_switches,
             explicit_to_latent_switches=output.explicit_to_latent_switches,

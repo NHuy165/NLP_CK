@@ -12,6 +12,7 @@ from src.evaluation.multiple_choice_answer_extractor import (
 )
 from src.pipeline.config.modules.enums import BenchmarkName
 from src.pipeline.config.pipeline_config import PipelineConfig
+from src.pipeline.factories.utils.seed_setter import set_sample_seed
 
 PromptFormatter = Callable[[BenchmarkSample], str]
 
@@ -58,6 +59,7 @@ def build_benchmark_runner(
     prompt_formatter = build_prompt_formatter(config.benchmark_name)
     extractor = build_answer_extractor(config.benchmark_name)
     gen = config.generation
+    base_seed = gen.seed
     return BenchmarkRunner(
         engine=engine,
         prompt_formatter=prompt_formatter,
@@ -66,4 +68,5 @@ def build_benchmark_runner(
         temperature=gen.temperature,
         max_candidate_tokens=gen.max_candidate_tokens,
         cumulative_prob_threshold=gen.cumulative_prob_threshold,
+        seed_sample_fn=lambda sample_id: set_sample_seed(base_seed, sample_id),
     )

@@ -1,4 +1,3 @@
-# src/evaluation/sample_result.py
 from dataclasses import dataclass
 
 
@@ -9,6 +8,7 @@ class SampleResult:
     predicted_answer: str | None
     is_correct: bool
     explicit_tokens: int
+    explicit_steps: int
     latent_steps: int
     latent_to_explicit_switches: int
     explicit_to_latent_switches: int

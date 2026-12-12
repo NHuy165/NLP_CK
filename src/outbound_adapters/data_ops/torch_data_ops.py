@@ -47,15 +47,14 @@ class TorchDataOps(DataOpsOutboundPort):
         logits_1d = logits.as_tensor()
         assert logits_1d.ndim == 1
 
-        # arXiv:2505.15778 Eq. (6): Shannon entropy over full vocabulary distribution
         log_probs = torch.log_softmax(logits_1d.to(dtype=self.prob_dtype), dim=-1)
         probs = torch.exp(log_probs)
-        entropy = -(probs * log_probs).sum()
+        terms = torch.where(probs > 0, probs * log_probs, torch.zeros_like(probs))
+        entropy = -terms.sum()
         return float(entropy.item())
 
     def tokens_to_payload(self, token_ids: list[int]) -> DataPayload:
         assert len(token_ids) >= 1
-        # Convention: token ID sequences for model forward are always 2D [1, seq_len]
         tensor = torch.tensor([token_ids], dtype=torch.long, device=self.device)
         return TorchDataPayload(data=tensor)
 
@@ -96,13 +95,36 @@ class TorchDataOps(DataOpsOutboundPort):
         assert embed_tensor.ndim == 2
         assert weight_tensor.shape[0] == embed_tensor.shape[0]
 
-        # arXiv:2505.15778 Eq. (5): weighted sum over candidate embeddings -> [1, 1, hidden_size]
         weighted = torch.matmul(
-            weight_tensor.to(dtype=self.prob_dtype).unsqueeze(0),
+            weight_tensor.to(
+                device=embed_tensor.device, dtype=self.prob_dtype
+            ).unsqueeze(0),
             embed_tensor.to(dtype=self.prob_dtype),
         )
         next_embed = weighted.unsqueeze(0).to(dtype=embed_tensor.dtype)
         return TorchDataPayload(data=next_embed)
+
+    def blend_embeddings(
+        self,
+        primary_embed: DataPayload,
+        signal_embed: DataPayload,
+        primary_weight: float,
+    ) -> DataPayload:
+        assert isinstance(primary_embed, TorchDataPayload)
+        assert isinstance(signal_embed, TorchDataPayload)
+        assert 0.0 <= primary_weight <= 1.0
+
+        primary_tensor = primary_embed.as_tensor()
+        signal_tensor = signal_embed.as_tensor().to(
+            device=primary_tensor.device,
+            dtype=primary_tensor.dtype,
+        )
+        assert primary_tensor.shape == signal_tensor.shape
+
+        blended = primary_weight * primary_tensor.to(dtype=self.prob_dtype) + (
+            1.0 - primary_weight
+        ) * signal_tensor.to(dtype=self.prob_dtype)
+        return TorchDataPayload(data=blended.to(dtype=primary_tensor.dtype))
 
     def sample_gumbel_softmax_weights(
         self,
@@ -118,8 +140,7 @@ class TorchDataOps(DataOpsOutboundPort):
         if probs.shape[0] == 1:
             return TorchDataPayload(data=torch.ones_like(probs))
 
-        # arXiv:2508.03440 Eq. (4): Gumbel-Softmax perturbation; tiny clamp avoids log(0) (unspecified in paper)
-        eps = torch.finfo(self.prob_dtype).tiny
+        eps = torch.finfo(self.prob_dtype).eps
         uniform = torch.rand_like(probs).clamp(min=eps, max=1.0 - eps)
         gumbel_noise = -torch.log(-torch.log(uniform))
         log_probs = torch.log(probs.clamp(min=eps))
@@ -143,8 +164,7 @@ class TorchDataOps(DataOpsOutboundPort):
         if probs.shape[0] == 1:
             return TorchDataPayload(data=torch.ones_like(probs))
 
-        # arXiv:2508.03440 Sec. 5.1.1: Dir(gamma * p); min clamp avoids zero concentration (unspecified in paper)
-        eps = torch.finfo(self.prob_dtype).tiny
+        eps = torch.finfo(self.prob_dtype).eps
         concentration = (probs * concentration_scale).clamp(min=eps)
         sampled = Dirichlet(concentration).sample()
         return TorchDataPayload(data=sampled)
@@ -168,13 +188,14 @@ class TorchDataOps(DataOpsOutboundPort):
         )
         log_probs = torch.log_softmax(top_logits, dim=-1)
         probs = torch.exp(log_probs)
-        entropy = -(probs * log_probs).sum()
+        terms = torch.where(probs > 0, probs * log_probs, torch.zeros_like(probs))
+        entropy = -terms.sum()
 
         max_entropy = torch.log(
             torch.tensor(
                 float(effective_candidates),
                 dtype=self.prob_dtype,
-                device=self.device,
+                device=logits_1d.device,
             )
         )
         normalized_entropy = torch.clamp(entropy / max_entropy, min=0.0, max=1.0)
@@ -201,14 +222,7 @@ class TorchDataOps(DataOpsOutboundPort):
         soft_fp = soft_tensor.to(dtype=self.prob_dtype)
         dominant_fp = dominant_tensor.to(dtype=self.prob_dtype)
 
-        direction_diff = soft_fp - dominant_fp
-        diff_norm = torch.linalg.vector_norm(direction_diff, dim=-1, keepdim=True)
-        eps = torch.finfo(self.prob_dtype).tiny
-        unit_direction = direction_diff / (diff_norm + eps)
-
-        regularized_embedding = (
-            soft_fp + normalized_entropy * unit_direction * diff_norm
-        )
+        regularized_embedding = soft_fp + normalized_entropy * (soft_fp - dominant_fp)
         return TorchDataPayload(data=regularized_embedding.to(dtype=soft_tensor.dtype))
 
     def _select_truncated_distribution(
@@ -218,7 +232,6 @@ class TorchDataOps(DataOpsOutboundPort):
         max_candidate_tokens: int,
         cumulative_prob_threshold: float,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        # Paper specifies both top-k and top-p (Sec. 4.2) without pseudocode; we apply top-k then top-p truncation
         scaled_logits = logits_1d / temperature
         vocab_size = scaled_logits.shape[0]
         effective_k = min(max_candidate_tokens, vocab_size)
@@ -228,11 +241,11 @@ class TorchDataOps(DataOpsOutboundPort):
 
         if cumulative_prob_threshold < 1.0 and effective_k > 1:
             cumulative_probs = torch.cumsum(top_probs, dim=-1)
-            keep_mask = cumulative_probs <= cumulative_prob_threshold
-            keep_mask[0] = True
-            first_exceed_indices = (~keep_mask).nonzero(as_tuple=False)
-            if first_exceed_indices.numel() > 0:
-                cutoff = int(first_exceed_indices[0].item()) + 1
+            exceed_indices = (cumulative_probs >= cumulative_prob_threshold).nonzero(
+                as_tuple=False
+            )
+            if exceed_indices.numel() > 0:
+                cutoff = int(exceed_indices[0].item()) + 1
                 top_probs = top_probs[:cutoff]
                 top_indices = top_indices[:cutoff]
 

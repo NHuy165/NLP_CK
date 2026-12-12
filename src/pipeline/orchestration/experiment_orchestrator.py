@@ -88,8 +88,20 @@ class ExperimentOrchestrator:
             )
 
         all_results = store.load_results()
-        summary = aggregate_benchmark_summary(all_results)
-        store.save_summary(summary)
+        results_by_id = {result.sample_id: result for result in all_results}
+        scoped_results = [results_by_id[sample.sample_id] for sample in samples]
+        summary = aggregate_benchmark_summary(scoped_results)
+
+        if len(all_results) == len(scoped_results):
+            store.save_summary(summary)
+        else:
+            logger.warning(
+                "Run %s: store has %d samples but current run is scoped to %d; skipping summary.json overwrite.",
+                run_dir.name,
+                len(all_results),
+                len(scoped_results),
+            )
+
         logger.info(
             "Finished %s: accuracy=%.4f (%d/%d), unparsed=%d",
             run_dir.name,

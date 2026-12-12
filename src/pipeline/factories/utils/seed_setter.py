@@ -1,3 +1,4 @@
+import hashlib
 import random
 
 import torch
@@ -9,3 +10,13 @@ def set_random_seed(seed: int) -> None:
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+def derive_sample_seed(base_seed: int, sample_id: str) -> int:
+    assert base_seed >= 0
+    digest = hashlib.sha256(f"{base_seed}:{sample_id}".encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], byteorder="big")
+
+
+def set_sample_seed(base_seed: int, sample_id: str) -> None:
+    set_random_seed(derive_sample_seed(base_seed, sample_id))

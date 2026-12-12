@@ -26,10 +26,12 @@ class InferenceEngine(InferenceEngineInboundPort):
         injection_queue: list[int] = field(default_factory=list)
         current_mode: ThinkingMode | None = None
         dwell_steps: int = 0
+        explicit_steps: int = 0
         latent_steps: int = 0
         latent_to_explicit_switches: int = 0
         explicit_to_latent_switches: int = 0
         latent_entropy_sum: float = 0.0
+        latent_decision_steps: int = 0
         explicit_entropy_sum: float = 0.0
         explicit_decision_steps: int = 0
         answer_start_idx: int | None = None
@@ -157,6 +159,7 @@ class InferenceEngine(InferenceEngineInboundPort):
     ) -> None:
         if mode == ThinkingMode.LATENT:
             session.latent_entropy_sum += entropy
+            session.latent_decision_steps += 1
         else:
             session.explicit_entropy_sum += entropy
             session.explicit_decision_steps += 1
@@ -210,6 +213,7 @@ class InferenceEngine(InferenceEngineInboundPort):
         """
 
         session.generated_ids.append(token_id)
+        session.explicit_steps += 1
         if self.model.is_stop_token(token_id):
             return True
 
@@ -223,8 +227,8 @@ class InferenceEngine(InferenceEngineInboundPort):
         full_text = self.model.decode(session.generated_ids)
         answer_segment = self._extract_answer_segment(full_text, session)
         avg_latent_entropy = (
-            session.latent_entropy_sum / session.latent_steps
-            if session.latent_steps > 0
+            session.latent_entropy_sum / session.latent_decision_steps
+            if session.latent_decision_steps > 0
             else 0.0
         )
         avg_explicit_entropy = (
@@ -236,6 +240,7 @@ class InferenceEngine(InferenceEngineInboundPort):
             text=full_text,
             answer_segment=answer_segment,
             explicit_tokens=len(session.generated_ids),
+            explicit_steps=session.explicit_steps,
             latent_steps=session.latent_steps,
             latent_to_explicit_switches=session.latent_to_explicit_switches,
             explicit_to_latent_switches=session.explicit_to_latent_switches,

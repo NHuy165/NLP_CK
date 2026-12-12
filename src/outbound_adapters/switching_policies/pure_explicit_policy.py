@@ -11,6 +11,7 @@ class PureExplicitPolicy(SwitchingPolicyOutboundPort):
         inject_token_ids: list[int],
         forced_answer_token_limit: int,
     ) -> None:
+        assert forced_answer_token_limit >= 1
         self.inject_token_ids = list(inject_token_ids)
         self.reserved_steps = (
             len(self.inject_token_ids) + forced_answer_token_limit

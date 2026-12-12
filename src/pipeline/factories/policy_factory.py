@@ -33,6 +33,18 @@ def build_switching_policy(
     method = config.policy_name
     forced_inject_ids = encode_optional_text(model, config.forced_answer.inject_text)
     forced_limit = config.forced_answer.token_limit
+    max_steps = config.generation.max_steps
+
+    if method == PolicyName.ZERO_SHOT:
+        assert len(forced_inject_ids) + forced_limit <= max_steps, (
+            f"ZeroShot budget exceeded: len(inject)={len(forced_inject_ids)} "
+            f"+ token_limit={forced_limit} > max_steps={max_steps}"
+        )
+    elif forced_inject_ids:
+        assert len(forced_inject_ids) + forced_limit < max_steps, (
+            f"Forced answer budget exceeded: len(inject)={len(forced_inject_ids)} "
+            f"+ token_limit={forced_limit} >= max_steps={max_steps}"
+        )
 
     if method == PolicyName.ZERO_SHOT:
         return ZeroShotPolicy(

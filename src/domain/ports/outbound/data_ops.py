@@ -96,3 +96,12 @@ class DataOpsOutboundPort(ABC):
         Đẩy soft_embedding ra xa dominant_embedding theo tỷ lệ normalized_entropy.
         """
         pass
+
+    @abstractmethod
+    def blend_embeddings(
+        self,
+        primary_embed: DataPayload,
+        signal_embed: DataPayload,
+        primary_weight: float,
+    ) -> DataPayload:
+        pass

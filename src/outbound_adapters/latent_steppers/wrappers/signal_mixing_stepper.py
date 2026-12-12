@@ -1,4 +1,3 @@
-from src.data_payload.torch_data_payload import TorchDataPayload
 from src.domain.data_structures.step_state import StepState
 from src.domain.data_structures.thinking_mode import ThinkingMode
 from src.domain.interfaces.data_payload import DataPayload
@@ -47,7 +46,7 @@ class SignalMixingStepper(LatentStepperOutboundPort):
                 step=state.step,
                 max_steps=state.max_steps,
             )
-            return self._blend_embeddings(
+            return self.data_ops.blend_embeddings(
                 primary_embed=base_embed,
                 signal_embed=self.think_start_embed,
                 primary_weight=mix_ratio,
@@ -62,7 +61,7 @@ class SignalMixingStepper(LatentStepperOutboundPort):
                 step=state.step,
                 max_steps=state.max_steps,
             )
-            return self._blend_embeddings(
+            return self.data_ops.blend_embeddings(
                 primary_embed=base_embed,
                 signal_embed=self.think_end_embed,
                 primary_weight=mix_ratio,
@@ -74,24 +73,3 @@ class SignalMixingStepper(LatentStepperOutboundPort):
         self, initial_ratio: float, step: int, max_steps: int
     ) -> float:
         return initial_ratio + (1.0 - initial_ratio) * (step / max_steps)
-
-    def _blend_embeddings(
-        self,
-        primary_embed: DataPayload,
-        signal_embed: DataPayload,
-        primary_weight: float,
-    ) -> DataPayload:
-        assert isinstance(primary_embed, TorchDataPayload)
-        assert isinstance(signal_embed, TorchDataPayload)
-
-        primary_tensor = primary_embed.as_tensor()
-        signal_tensor = signal_embed.as_tensor().to(
-            device=primary_tensor.device,
-            dtype=primary_tensor.dtype,
-        )
-        assert primary_tensor.shape == signal_tensor.shape
-
-        blended = (
-            primary_weight * primary_tensor + (1.0 - primary_weight) * signal_tensor
-        )
-        return TorchDataPayload(data=blended)

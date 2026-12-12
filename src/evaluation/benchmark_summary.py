@@ -1,4 +1,3 @@
-# src/evaluation/benchmark_summary.py
 from dataclasses import dataclass
 
 from src.evaluation.sample_result import SampleResult
@@ -11,6 +10,7 @@ class BenchmarkSummary:
     unparsed_count: int
     accuracy: float
     avg_explicit_tokens: float
+    avg_explicit_steps: float
     avg_latent_steps: float
     avg_latent_to_explicit_switches: float
     avg_explicit_to_latent_switches: float
@@ -33,6 +33,7 @@ def aggregate_benchmark_summary(results: list[SampleResult]) -> BenchmarkSummary
         unparsed_count=unparsed_count,
         accuracy=correct_count / total_samples,
         avg_explicit_tokens=sum(r.explicit_tokens for r in results) / total_samples,
+        avg_explicit_steps=sum(r.explicit_steps for r in results) / total_samples,
         avg_latent_steps=sum(r.latent_steps for r in results) / total_samples,
         avg_latent_to_explicit_switches=sum(
             r.latent_to_explicit_switches for r in results
