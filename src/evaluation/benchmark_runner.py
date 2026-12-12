@@ -2,7 +2,6 @@ import time
 from collections.abc import Callable
 
 from src.benchmarks.core.benchmark_sample import BenchmarkSample
-from src.benchmarks.core.format_prompt import format_prompt
 from src.domain.data_structures.generation_input import GenerationInput
 from src.domain.ports.inbound.inference_engine import InferenceEngineInboundPort
 from src.evaluation.answer_extractor import AnswerExtractor
@@ -14,6 +13,7 @@ class BenchmarkRunner:
     def __init__(
         self,
         engine: InferenceEngineInboundPort,
+        prompt_formatter: Callable[[BenchmarkSample], str],
         extractor: AnswerExtractor,
         max_steps: int,
         temperature: float,
@@ -21,6 +21,7 @@ class BenchmarkRunner:
         cumulative_prob_threshold: float,
     ) -> None:
         self.engine = engine
+        self.prompt_formatter = prompt_formatter
         self.extractor = extractor
         self.max_steps = max_steps
         self.temperature = temperature
@@ -45,7 +46,7 @@ class BenchmarkRunner:
 
     def _evaluate_sample(self, sample: BenchmarkSample) -> SampleResult:
         generation_input = GenerationInput(
-            prompt=format_prompt(sample),
+            prompt=self.prompt_formatter(sample),
             max_steps=self.max_steps,
             temperature=self.temperature,
             max_candidate_tokens=self.max_candidate_tokens,
