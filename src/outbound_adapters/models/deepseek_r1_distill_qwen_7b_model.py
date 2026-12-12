@@ -12,9 +12,13 @@ class DeepSeekR1DistillQwen7BModel(DeepSeekR1DistillQwenModel):
         self,
         torch_dtype: torch.dtype,
         device_map: str,
+        load_in_8bit: bool,
+        load_in_4bit: bool,
     ) -> None:
         super().__init__(
             model_name_or_path=self.MODEL_ID,
             torch_dtype=torch_dtype,
             device_map=device_map,
+            load_in_8bit=load_in_8bit,
+            load_in_4bit=load_in_4bit,
         )

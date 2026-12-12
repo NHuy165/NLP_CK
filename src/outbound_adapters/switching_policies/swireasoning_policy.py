@@ -33,14 +33,12 @@ class SwiReasoningPolicy(SwitchingPolicyOutboundPort):
         self.reference_entropy: float | None = None
         self.switch_count: int = 0
         self.termination_end_step: int | None = None
-        self.has_converged: bool = False
         self.has_forced_budget_exit: bool = False
 
     def reset(self) -> None:
         self.reference_entropy = None
         self.switch_count = 0
         self.termination_end_step = None
-        self.has_converged = False
         self.has_forced_budget_exit = False
 
     def decide(self, state: StepState) -> PolicyDecision:
@@ -113,8 +111,7 @@ class SwiReasoningPolicy(SwitchingPolicyOutboundPort):
     def _decide_from_explicit(self, state: StepState) -> PolicyDecision:
         assert self.reference_entropy is not None
         if (
-            not self.has_converged
-            and state.entropy > self.reference_entropy
+            state.entropy > self.reference_entropy
             and state.dwell_steps >= self.explicit_to_latent_window
         ):
             self.reference_entropy = state.entropy
@@ -151,7 +148,6 @@ class SwiReasoningPolicy(SwitchingPolicyOutboundPort):
             and self.switch_count >= self.max_switch_count / 2.0
             and self.convergence_inject_token_ids
         ):
-            self.has_converged = True
             return PolicyDecision(
                 mode=ThinkingMode.EXPLICIT,
                 action=StepAction.INJECT_TOKENS,

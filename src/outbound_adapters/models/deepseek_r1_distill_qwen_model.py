@@ -13,11 +13,15 @@ class DeepSeekR1DistillQwenModel(HuggingFaceCausalLMBase):
         model_name_or_path: str,
         torch_dtype: torch.dtype,
         device_map: str,
+        load_in_8bit: bool,
+        load_in_4bit: bool,
     ) -> None:
         super().__init__(
             model_name_or_path=model_name_or_path,
             torch_dtype=torch_dtype,
             device_map=device_map,
+            load_in_8bit=load_in_8bit,
+            load_in_4bit=load_in_4bit,
         )
         assert getattr(self.tokenizer, "chat_template", None) is not None
 

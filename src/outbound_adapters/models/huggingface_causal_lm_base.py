@@ -1,7 +1,7 @@
 from abc import abstractmethod
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from transformers.cache_utils import Cache, DynamicCache
 
 from src.data_payload.torch_data_payload import TorchDataPayload
@@ -15,13 +15,27 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
         model_name_or_path: str,
         torch_dtype: torch.dtype,
         device_map: str,
+        load_in_8bit: bool,
+        load_in_4bit: bool,
     ) -> None:
+        assert not (load_in_8bit and load_in_4bit)
+
+        quantization_config: BitsAndBytesConfig | None = None
+        if load_in_8bit:
+            quantization_config = BitsAndBytesConfig(load_in_8bit=True)
+        elif load_in_4bit:
+            quantization_config = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_compute_dtype=torch_dtype,
+            )
+
         self.tokenizer = AutoTokenizer.from_pretrained(model_name_or_path)
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name_or_path,
             dtype=torch_dtype,
             device_map=device_map,
             use_kernels=False,
+            quantization_config=quantization_config,
         )
         self.model.eval()
 
