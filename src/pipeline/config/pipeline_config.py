@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from typing import Any
 
 from src.pipeline.config.modules.enums import (
     BenchmarkName,
@@ -23,6 +24,31 @@ POLICIES_WITHOUT_LATENT: set[PolicyName] = {
     PolicyName.ZERO_SHOT,
     PolicyName.PURE_EXPLICIT,
 }
+
+DEFAULT_WRAPPER_BY_POLICY: dict[PolicyName, StepperWrapperName] = {
+    PolicyName.ZERO_SHOT: StepperWrapperName.NONE,
+    PolicyName.PURE_EXPLICIT: StepperWrapperName.NONE,
+    PolicyName.PURE_LATENT: StepperWrapperName.NONE,
+    PolicyName.SOFT_THINKING: StepperWrapperName.NONE,
+    PolicyName.SWI_REASONING: StepperWrapperName.SIGNAL_MIXING,
+    PolicyName.SELAR: StepperWrapperName.CONTRASTIVE_REGULARIZATION,
+}
+
+DEFAULT_STEPPER_OVERRIDES_BY_POLICY: dict[PolicyName, dict[str, Any]] = {
+    PolicyName.ZERO_SHOT: {},
+    PolicyName.PURE_EXPLICIT: {},
+    PolicyName.PURE_LATENT: {},
+    PolicyName.SOFT_THINKING: {},
+    PolicyName.SWI_REASONING: {},
+    PolicyName.SELAR: {
+        "temperature": 1.0,
+        "max_candidate_tokens": 3,
+        "cumulative_prob_threshold": 1.0,
+    },
+}
+
+assert set(DEFAULT_WRAPPER_BY_POLICY) == set(PolicyName)
+assert set(DEFAULT_STEPPER_OVERRIDES_BY_POLICY) == set(PolicyName)
 
 
 @dataclass(frozen=True)
@@ -57,4 +83,7 @@ class PipelineConfig:
         ):
             assert self.stepper.max_candidate_tokens >= 2
 
-        assert self.forced_answer.token_limit < self.generation.max_steps
+        if self.policy_name == PolicyName.ZERO_SHOT:
+            assert self.forced_answer.token_limit <= self.generation.max_steps
+        elif self.forced_answer.inject_text:
+            assert self.forced_answer.token_limit < self.generation.max_steps

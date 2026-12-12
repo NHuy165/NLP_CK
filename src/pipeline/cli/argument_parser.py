@@ -24,6 +24,10 @@ from src.pipeline.config.modules.stepper_config import StepperConfig
 from src.pipeline.config.modules.swireasoning_policy_config import (
     SwiReasoningPolicyConfig,
 )
+from src.pipeline.config.pipeline_config import (
+    DEFAULT_STEPPER_OVERRIDES_BY_POLICY,
+    DEFAULT_WRAPPER_BY_POLICY,
+)
 
 DEFAULT_OUTPUT_ROOT = Path("outputs")
 
@@ -46,6 +50,24 @@ def _get_field_defaults(dataclass_type: type[Any]) -> dict[str, Any]:
     return {
         f.name: f.default for f in fields(dataclass_type) if f.default is not MISSING
     }
+
+
+def _format_wrapper_defaults() -> str:
+    entries = [
+        f"{policy.value}->{wrapper.value.lower().replace('_', '-')}"
+        for policy, wrapper in DEFAULT_WRAPPER_BY_POLICY.items()
+        if wrapper != StepperWrapperName.NONE
+    ]
+    entries.append("others->none")
+    return ", ".join(entries)
+
+
+def _format_stepper_default(field_name: str, defaults: dict[str, Any]) -> str:
+    parts = [f"default: {defaults[field_name]}"]
+    for policy, overrides in DEFAULT_STEPPER_OVERRIDES_BY_POLICY.items():
+        if field_name in overrides:
+            parts.append(f"{policy.value}: {overrides[field_name]}")
+    return "; ".join(parts)
 
 
 def _add_core_arguments(parser: argparse.ArgumentParser) -> None:
@@ -83,7 +105,7 @@ def _add_core_arguments(parser: argparse.ArgumentParser) -> None:
         default=None,
         help=(
             f"Stepper wrapper ({format_enum_choices(StepperWrapperName)}). "
-            "If omitted, auto-maps SWI_REASONING->signal-mixing, SELAR->contrastive-regularization, others->none."
+            f"If omitted, auto-maps {_format_wrapper_defaults()}."
         ),
     )
 
@@ -137,31 +159,31 @@ def _add_stepper_arguments(parser: argparse.ArgumentParser) -> None:
         "--stepper-temperature",
         type=float,
         default=None,
-        help=f"Latent stepper sampling temperature (default: {defaults['temperature']}).",
+        help=f"Latent stepper sampling temperature ({_format_stepper_default('temperature', defaults)}).",
     )
     group.add_argument(
         "--stepper-max-candidate-tokens",
         type=int,
         default=None,
-        help=f"Top-k candidate tokens for latent stepper (default: {defaults['max_candidate_tokens']}).",
+        help=f"Top-k candidate tokens for latent stepper ({_format_stepper_default('max_candidate_tokens', defaults)}).",
     )
     group.add_argument(
         "--stepper-cumulative-prob-threshold",
         type=float,
         default=None,
-        help=f"Top-p threshold for latent stepper (default: {defaults['cumulative_prob_threshold']}).",
+        help=f"Top-p threshold for latent stepper ({_format_stepper_default('cumulative_prob_threshold', defaults)}).",
     )
     group.add_argument(
         "--gumbel-temperature",
         type=float,
         default=None,
-        help=f"Gumbel-Softmax temperature (default: {defaults['gumbel_temperature']}).",
+        help=f"Gumbel-Softmax temperature ({_format_stepper_default('gumbel_temperature', defaults)}).",
     )
     group.add_argument(
         "--dirichlet-concentration-scale",
         type=float,
         default=None,
-        help=f"Dirichlet concentration scale gamma (default: {defaults['dirichlet_concentration_scale']}).",
+        help=f"Dirichlet concentration scale gamma ({_format_stepper_default('dirichlet_concentration_scale', defaults)}).",
     )
     group.add_argument(
         "--initial-latent-mix-ratio",

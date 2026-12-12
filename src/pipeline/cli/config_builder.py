@@ -21,6 +21,8 @@ from src.pipeline.config.modules.swireasoning_policy_config import (
     SwiReasoningPolicyConfig,
 )
 from src.pipeline.config.pipeline_config import (
+    DEFAULT_STEPPER_OVERRIDES_BY_POLICY,
+    DEFAULT_WRAPPER_BY_POLICY,
     POLICIES_WITHOUT_LATENT,
     PipelineConfig,
 )
@@ -29,15 +31,6 @@ if TYPE_CHECKING:
     from _typeshed import DataclassInstance
 
 T = TypeVar("T", bound="DataclassInstance")
-
-_DEFAULT_WRAPPER_BY_POLICY: dict[PolicyName, StepperWrapperName] = {
-    PolicyName.ZERO_SHOT: StepperWrapperName.NONE,
-    PolicyName.PURE_EXPLICIT: StepperWrapperName.NONE,
-    PolicyName.PURE_LATENT: StepperWrapperName.NONE,
-    PolicyName.SOFT_THINKING: StepperWrapperName.NONE,
-    PolicyName.SWI_REASONING: StepperWrapperName.SIGNAL_MIXING,
-    PolicyName.SELAR: StepperWrapperName.CONTRASTIVE_REGULARIZATION,
-}
 
 
 @dataclass(frozen=True)
@@ -72,11 +65,15 @@ def build_pipeline_and_execution_options(
         },
     )
 
-    stepper_config = _apply_overrides(
+    base_stepper_config = _apply_overrides(
         StepperConfig(
             latent_stepper_name=stepper_name,
             wrapper_name=wrapper_name,
         ),
+        DEFAULT_STEPPER_OVERRIDES_BY_POLICY[policy_name],
+    )
+    stepper_config = _apply_overrides(
+        base_stepper_config,
         {
             "temperature": args.stepper_temperature,
             "max_candidate_tokens": args.stepper_max_candidate_tokens,
@@ -178,7 +175,7 @@ def _resolve_wrapper_name(
 ) -> StepperWrapperName:
     if explicit_wrapper is not None:
         return explicit_wrapper
-    return _DEFAULT_WRAPPER_BY_POLICY[policy_name]
+    return DEFAULT_WRAPPER_BY_POLICY[policy_name]
 
 
 def _apply_overrides(base_config: T, overrides: dict[str, Any]) -> T:

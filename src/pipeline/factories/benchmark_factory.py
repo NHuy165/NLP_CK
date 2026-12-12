@@ -43,12 +43,16 @@ def build_prompt_formatter(benchmark_name: BenchmarkName) -> PromptFormatter:
     return _BENCHMARK_PROMPT_FORMATTER_REGISTRY[benchmark_name]
 
 
-def build_answer_extractor(benchmark_name: BenchmarkName) -> AnswerExtractor:
+def build_answer_extractor(
+    benchmark_name: BenchmarkName,
+    think_end_text: str | None,
+) -> AnswerExtractor:
     assert benchmark_name in _BENCHMARK_VALID_CHOICES, (
         f"Unsupported benchmark: {benchmark_name}"
     )
     return MultipleChoiceAnswerExtractor(
-        valid_choices=_BENCHMARK_VALID_CHOICES[benchmark_name]
+        valid_choices=_BENCHMARK_VALID_CHOICES[benchmark_name],
+        think_end_text=think_end_text,
     )
 
 
@@ -57,7 +61,10 @@ def build_benchmark_runner(
     config: PipelineConfig,
 ) -> BenchmarkRunner:
     prompt_formatter = build_prompt_formatter(config.benchmark_name)
-    extractor = build_answer_extractor(config.benchmark_name)
+    extractor = build_answer_extractor(
+        config.benchmark_name,
+        think_end_text=config.model.think_end_text,
+    )
     gen = config.generation
     base_seed = gen.seed
     return BenchmarkRunner(

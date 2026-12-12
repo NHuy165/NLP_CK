@@ -56,12 +56,18 @@ def build_switching_policy(
         return PureExplicitPolicy(
             inject_token_ids=forced_inject_ids,
             forced_answer_token_limit=forced_limit,
+            think_end_token_id=resolve_single_token_id(
+                model, config.model.think_end_text
+            ),
         )
 
     if method == PolicyName.PURE_LATENT:
+        think_end_token_id = resolve_single_token_id(model, config.model.think_end_text)
         return PureLatentPolicy(
-            inject_token_ids=forced_inject_ids,
+            think_end_inject_token_ids=[think_end_token_id],
+            forced_answer_inject_token_ids=forced_inject_ids,
             forced_answer_token_limit=forced_limit,
+            think_end_token_id=think_end_token_id,
         )
 
     if method == PolicyName.SOFT_THINKING:
@@ -73,6 +79,8 @@ def build_switching_policy(
             entropy_threshold=config.soft_thinking.entropy_threshold,
             min_confident_steps=config.soft_thinking.min_confident_steps,
             think_end_token_id=think_end_token_id,
+            data_ops=data_ops,
+            temperature=config.stepper.temperature,
         )
 
     if method == PolicyName.SWI_REASONING:
@@ -85,15 +93,21 @@ def build_switching_policy(
             ),
             termination_inject_token_ids=forced_inject_ids,
             forced_answer_token_limit=forced_limit,
+            think_end_token_id=resolve_single_token_id(
+                model, config.model.think_end_text
+            ),
         )
 
     if method == PolicyName.SELAR:
+        think_end_token_id = resolve_single_token_id(model, config.model.think_end_text)
         return SeLaRPolicy(
             data_ops=data_ops,
             max_candidate_tokens=config.stepper.max_candidate_tokens,
+            temperature=config.stepper.temperature,
             entropy_threshold=config.selar.entropy_threshold,
             inject_token_ids=forced_inject_ids,
             forced_answer_token_limit=forced_limit,
+            think_end_token_id=think_end_token_id,
         )
 
     raise ValueError(f"Unsupported policy: {method}")

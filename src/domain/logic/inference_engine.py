@@ -127,7 +127,10 @@ class InferenceEngine(InferenceEngineInboundPort):
             step=step,
             max_steps=session.max_steps,
             logits=session.logits,
-            entropy=self.data_ops.compute_entropy(session.logits),
+            entropy=self.data_ops.compute_entropy(
+                logits=session.logits,
+                temperature=1.0,
+            ),
             most_probable_token_id=most_probable_token_id,
             current_mode=session.current_mode,
             is_mode_switched=False,
@@ -186,6 +189,7 @@ class InferenceEngine(InferenceEngineInboundPort):
             )
             session.generated_ids.append(next_token_id)
             if self.model.is_stop_token(next_token_id):
+                session.explicit_steps += 1
                 return True
 
             next_embed = self.latent_stepper.compute_next_embed(state)

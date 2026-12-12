@@ -37,8 +37,8 @@ class SignalMixingStepper(LatentStepperOutboundPort):
     def compute_next_embed(self, state: StepState) -> DataPayload:
         base_embed = self.base_stepper.compute_next_embed(state)
 
-        is_entering_latent = state.current_mode == ThinkingMode.LATENT and (
-            state.step == 1 or state.is_mode_switched
+        is_entering_latent = (
+            state.current_mode == ThinkingMode.LATENT and state.is_mode_switched
         )
         if is_entering_latent:
             mix_ratio = self._compute_scheduled_ratio(

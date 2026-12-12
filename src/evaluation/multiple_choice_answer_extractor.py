@@ -13,14 +13,22 @@ _UNCLOSED_LATEX_WRAPPER_PREFIX_PATTERN = re.compile(
 
 
 class MultipleChoiceAnswerExtractor(AnswerExtractor):
-    def __init__(self, valid_choices: set[str]) -> None:
+    def __init__(
+        self,
+        valid_choices: set[str],
+        think_end_text: str | None,
+    ) -> None:
         assert len(valid_choices) >= 2
         assert all(len(c) == 1 and c.isalpha() and c.isupper() for c in valid_choices)
         self.valid_choices = set(valid_choices)
+        self.think_end_text = think_end_text
+
         choices = "".join(sorted(self.valid_choices))
+        non_choice_suffix = r"(?![A-Za-z0-9]|[-/][A-Za-z0-9]|\.[ \t]*[a-z])"
 
         self._boxed_choice_pattern = re.compile(
-            rf"^(?i:(?:option|choice|letter)\s+)?[\(\[\$*]*([{choices}])[\)\]\$*]*(?:$|[\.\:\)\-\s])"
+            rf"^(?i:(?:option|choice|letter)\s+)?[\(\[\$*]*([{choices}])[\)\]\$*]*"
+            r"(?:$|[\:\)\s]|[\.\-](?![A-Za-z0-9]|[ \t]*[a-z]))"
         )
         self._label_prefix_pattern = re.compile(
             r"\b(?i:(?:final|correct|best|most\s+likely|most\s+appropriate|right)\s+(?:answer|option|choice)"
@@ -30,7 +38,7 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
             r"(?:(?i:(?:the\s+)?(?:option|choice|letter))\s+)?"
             r"[\(\[\$*]*"
             rf"([{choices}])"
-            r"(?![A-Za-z])"
+            rf"{non_choice_suffix}"
         )
         self._label_suffix_pattern = re.compile(
             r"(?:(?i:option|choice)\s+)?[\(\[\$*]*"
@@ -42,17 +50,27 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
             rf"^(?i:(?:option|choice)\s+)?(?:\\\()?[\(\[\$*]*([{choices}])[\)\]\$*\.]*(?:\\\))?$"
         )
         self._leading_option_word_pattern = re.compile(
-            rf"^(?i:(?:option|choice)\s+)[\(\[\$*]*([{choices}])(?![A-Za-z])"
+            rf"^(?i:(?:option|choice)\s+)[\(\[\$*]*([{choices}]){non_choice_suffix}"
         )
         self._leading_wrapped_pattern = re.compile(
-            rf"^(?:\\\(|[\(\[\$*]+)([{choices}])(?:\\\)|[\)\]\$*]+)(?![A-Za-z])"
+            rf"^(?:\\\(|[\(\[\$*]+)([{choices}])(?:\\\)|[\)\]\$*]+){non_choice_suffix}"
         )
         self._leading_punctuated_pattern = re.compile(
-            rf"^[\$*]*([{choices}])(?:[\.\)\:]|\s+[\-\–\—]\s+)(?![a-z0-9])"
+            rf"^[\$*]*([{choices}])(?:\.(?![ \t]*[a-z]|[A-Za-z0-9])|[\)\:]|\s+[\-\–\—]\s+)(?![a-z0-9])"
         )
 
     def extract(self, answer_segment: str) -> str | None:
-        cleaned = _SPECIAL_TOKEN_PATTERN.sub("", answer_segment).strip()
+        if self.think_end_text and self.think_end_text in answer_segment:
+            for segment in reversed(answer_segment.split(self.think_end_text)):
+                extracted = self._extract_from_segment(segment)
+                if extracted is not None:
+                    return extracted
+            return None
+
+        return self._extract_from_segment(answer_segment)
+
+    def _extract_from_segment(self, segment: str) -> str | None:
+        cleaned = _SPECIAL_TOKEN_PATTERN.sub("", segment).strip()
         if not cleaned:
             return None
 

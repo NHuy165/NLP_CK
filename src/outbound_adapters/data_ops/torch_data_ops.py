@@ -42,12 +42,18 @@ class TorchDataOps(DataOpsOutboundPort):
         sampled_idx = int(torch.multinomial(probs, num_samples=1).item())
         return int(token_ids[sampled_idx].item())
 
-    def compute_entropy(self, logits: DataPayload) -> float:
+    def compute_entropy(
+        self,
+        logits: DataPayload,
+        temperature: float,
+    ) -> float:
         assert isinstance(logits, TorchDataPayload)
+        assert temperature > 0.0
         logits_1d = logits.as_tensor()
         assert logits_1d.ndim == 1
 
-        log_probs = torch.log_softmax(logits_1d.to(dtype=self.prob_dtype), dim=-1)
+        scaled_logits = logits_1d.to(dtype=self.prob_dtype) / temperature
+        log_probs = torch.log_softmax(scaled_logits, dim=-1)
         probs = torch.exp(log_probs)
         terms = torch.where(probs > 0, probs * log_probs, torch.zeros_like(probs))
         entropy = -terms.sum()
@@ -173,16 +179,19 @@ class TorchDataOps(DataOpsOutboundPort):
         self,
         logits: DataPayload,
         max_candidate_tokens: int,
+        temperature: float,
     ) -> float:
         assert isinstance(logits, TorchDataPayload)
         assert max_candidate_tokens >= 2
+        assert temperature > 0.0
 
         logits_1d = logits.as_tensor()
         assert logits_1d.ndim == 1
 
         effective_candidates = min(max_candidate_tokens, logits_1d.shape[0])
+        scaled_logits = logits_1d.to(dtype=self.prob_dtype) / temperature
         top_logits, _ = torch.topk(
-            logits_1d.to(dtype=self.prob_dtype),
+            scaled_logits,
             k=effective_candidates,
             dim=-1,
         )

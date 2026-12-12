@@ -98,6 +98,7 @@ def build_latent_stepper(
             model=model,
             data_ops=data_ops,
             max_candidate_tokens=config.stepper.max_candidate_tokens,
+            temperature=config.stepper.temperature,
         )
 
     raise ValueError(f"Unsupported stepper wrapper: {wrapper_name}")

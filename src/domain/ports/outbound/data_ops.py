@@ -18,7 +18,11 @@ class DataOpsOutboundPort(ABC):
         pass
 
     @abstractmethod
-    def compute_entropy(self, logits: DataPayload) -> float:
+    def compute_entropy(
+        self,
+        logits: DataPayload,
+        temperature: float,
+    ) -> float:
         """
         Nhận vào logits, đổi logits thành probabilities và tính entropy.
         """
@@ -79,9 +83,10 @@ class DataOpsOutboundPort(ABC):
         self,
         logits: DataPayload,
         max_candidate_tokens: int,
+        temperature: float,
     ) -> float:
         """
-        Tính Shannon entropy chuẩn hóa về [0, 1] trên tập max_candidate_tokens có xác suất cao nhất.
+        Tính Shannon entropy chuẩn hóa về [0, 1] trên tập max_candidate_tokens có xác suất cao nhất (sau khi chia temperature).
         """
         pass
 

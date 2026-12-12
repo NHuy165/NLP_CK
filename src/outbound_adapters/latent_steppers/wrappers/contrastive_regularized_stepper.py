@@ -12,12 +12,15 @@ class ContrastiveRegularizedStepper(LatentStepperOutboundPort):
         model: ModelOutboundPort,
         data_ops: DataOpsOutboundPort,
         max_candidate_tokens: int,
+        temperature: float,
     ) -> None:
         assert max_candidate_tokens >= 2
+        assert temperature > 0.0
         self.base_stepper = base_stepper
         self.model = model
         self.data_ops = data_ops
         self.max_candidate_tokens = max_candidate_tokens
+        self.temperature = temperature
 
     def reset(self) -> None:
         self.base_stepper.reset()
@@ -33,6 +36,7 @@ class ContrastiveRegularizedStepper(LatentStepperOutboundPort):
         normalized_entropy = self.data_ops.compute_normalized_candidate_entropy(
             logits=state.logits,
             max_candidate_tokens=self.max_candidate_tokens,
+            temperature=self.temperature,
         )
         return self.data_ops.apply_contrastive_regularization(
             soft_embedding=base_embedding,
