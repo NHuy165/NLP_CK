@@ -252,7 +252,7 @@ class InferenceEngine(InferenceEngineInboundPort):
         self, full_text: str, session: _GenerationSession
     ) -> str:
         if self.think_end_text and self.think_end_text in full_text:
-            return full_text.rsplit(self.think_end_text, maxsplit=1)[-1]
+            return full_text.split(self.think_end_text, maxsplit=1)[-1]
         if session.answer_start_idx is not None:
             return self.model.decode(session.generated_ids[session.answer_start_idx :])
         return full_text
