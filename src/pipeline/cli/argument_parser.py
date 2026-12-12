@@ -1,0 +1,306 @@
+import argparse
+from dataclasses import MISSING, fields
+from pathlib import Path
+from typing import Any
+
+from src.pipeline.cli.enum_parser import format_enum_choices, make_enum_parser
+from src.pipeline.config.modules.enums import (
+    BenchmarkName,
+    LatentStepperName,
+    ModelName,
+    PolicyName,
+    QuantizationMode,
+    StepperWrapperName,
+)
+from src.pipeline.config.modules.forced_answer_config import ForcedAnswerConfig
+from src.pipeline.config.modules.generation_config import GenerationConfig
+from src.pipeline.config.modules.model_config import ModelConfig
+from src.pipeline.config.modules.selar_policy_config import SeLaRPolicyConfig
+from src.pipeline.config.modules.signal_mixing_config import SignalMixingConfig
+from src.pipeline.config.modules.soft_thinking_policy_config import (
+    SoftThinkingPolicyConfig,
+)
+from src.pipeline.config.modules.stepper_config import StepperConfig
+from src.pipeline.config.modules.swireasoning_policy_config import (
+    SwiReasoningPolicyConfig,
+)
+
+DEFAULT_OUTPUT_ROOT = Path("outputs")
+
+
+def build_argument_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run training-free latent/hybrid reasoning benchmark experiments."
+    )
+    _add_core_arguments(parser)
+    _add_model_arguments(parser)
+    _add_stepper_arguments(parser)
+    _add_generation_arguments(parser)
+    _add_forced_answer_arguments(parser)
+    _add_policy_arguments(parser)
+    _add_execution_arguments(parser)
+    return parser
+
+
+def _get_field_defaults(dataclass_type: type[Any]) -> dict[str, Any]:
+    return {
+        f.name: f.default for f in fields(dataclass_type) if f.default is not MISSING
+    }
+
+
+def _add_core_arguments(parser: argparse.ArgumentParser) -> None:
+    group = parser.add_argument_group("Core experiment selection")
+    group.add_argument(
+        "--model",
+        type=make_enum_parser(ModelName),
+        required=True,
+        help=f"Model name ({format_enum_choices(ModelName)}).",
+    )
+    group.add_argument(
+        "--policy",
+        type=make_enum_parser(PolicyName),
+        required=True,
+        help=f"Switching policy ({format_enum_choices(PolicyName)}).",
+    )
+    group.add_argument(
+        "--benchmark",
+        type=make_enum_parser(BenchmarkName),
+        required=True,
+        help=f"Benchmark name ({format_enum_choices(BenchmarkName)}).",
+    )
+    group.add_argument(
+        "--stepper",
+        type=make_enum_parser(LatentStepperName),
+        default=None,
+        help=(
+            f"Latent stepper ({format_enum_choices(LatentStepperName)}). "
+            "Required for policies using latent reasoning; defaults to none for explicit-only baselines."
+        ),
+    )
+    group.add_argument(
+        "--wrapper",
+        type=make_enum_parser(StepperWrapperName),
+        default=None,
+        help=(
+            f"Stepper wrapper ({format_enum_choices(StepperWrapperName)}). "
+            "If omitted, auto-maps SWI_REASONING->signal-mixing, SELAR->contrastive-regularization, others->none."
+        ),
+    )
+
+
+def _add_model_arguments(parser: argparse.ArgumentParser) -> None:
+    defaults = _get_field_defaults(ModelConfig)
+    group = parser.add_argument_group("Model configuration")
+    group.add_argument(
+        "--quantization",
+        type=make_enum_parser(QuantizationMode),
+        default=None,
+        help=f"Quantization mode ({format_enum_choices(QuantizationMode)}; default: {defaults['quantization'].value.lower()}).",
+    )
+    group.add_argument(
+        "--model-dtype",
+        type=str,
+        default=None,
+        help=f"Model weight dtype (default: {defaults['model_dtype']}).",
+    )
+    group.add_argument(
+        "--prob-dtype",
+        type=str,
+        default=None,
+        help=f"Probability/entropy computation dtype (default: {defaults['prob_dtype']}).",
+    )
+    group.add_argument(
+        "--device-map",
+        type=str,
+        default=None,
+        help=f"HuggingFace device_map (default: {defaults['device_map']}).",
+    )
+    group.add_argument(
+        "--think-start-text",
+        type=str,
+        default=None,
+        help=f"Think start marker text (default: {defaults['think_start_text']!r}).",
+    )
+    group.add_argument(
+        "--think-end-text",
+        type=str,
+        default=None,
+        help=f"Think end marker text (default: {defaults['think_end_text']!r}).",
+    )
+
+
+def _add_stepper_arguments(parser: argparse.ArgumentParser) -> None:
+    defaults = _get_field_defaults(StepperConfig)
+    mix_defaults = _get_field_defaults(SignalMixingConfig)
+    group = parser.add_argument_group("Latent stepper & wrapper hyperparameters")
+    group.add_argument(
+        "--stepper-temperature",
+        type=float,
+        default=None,
+        help=f"Latent stepper sampling temperature (default: {defaults['temperature']}).",
+    )
+    group.add_argument(
+        "--stepper-max-candidate-tokens",
+        type=int,
+        default=None,
+        help=f"Top-k candidate tokens for latent stepper (default: {defaults['max_candidate_tokens']}).",
+    )
+    group.add_argument(
+        "--stepper-cumulative-prob-threshold",
+        type=float,
+        default=None,
+        help=f"Top-p threshold for latent stepper (default: {defaults['cumulative_prob_threshold']}).",
+    )
+    group.add_argument(
+        "--gumbel-temperature",
+        type=float,
+        default=None,
+        help=f"Gumbel-Softmax temperature (default: {defaults['gumbel_temperature']}).",
+    )
+    group.add_argument(
+        "--dirichlet-concentration-scale",
+        type=float,
+        default=None,
+        help=f"Dirichlet concentration scale gamma (default: {defaults['dirichlet_concentration_scale']}).",
+    )
+    group.add_argument(
+        "--initial-latent-mix-ratio",
+        type=float,
+        default=None,
+        help=f"SignalMixing initial latent ratio (default: {mix_defaults['initial_latent_mix_ratio']}).",
+    )
+    group.add_argument(
+        "--initial-explicit-mix-ratio",
+        type=float,
+        default=None,
+        help=f"SignalMixing initial explicit ratio (default: {mix_defaults['initial_explicit_mix_ratio']}).",
+    )
+
+
+def _add_generation_arguments(parser: argparse.ArgumentParser) -> None:
+    defaults = _get_field_defaults(GenerationConfig)
+    group = parser.add_argument_group("Generation hyperparameters")
+    group.add_argument(
+        "--max-steps",
+        type=int,
+        default=None,
+        help=f"Maximum generation steps per sample (default: {defaults['max_steps']}).",
+    )
+    group.add_argument(
+        "--temperature",
+        type=float,
+        default=None,
+        help=f"Explicit token sampling temperature (default: {defaults['temperature']}).",
+    )
+    group.add_argument(
+        "--max-candidate-tokens",
+        type=int,
+        default=None,
+        help=f"Explicit top-k candidate tokens (default: {defaults['max_candidate_tokens']}).",
+    )
+    group.add_argument(
+        "--cumulative-prob-threshold",
+        type=float,
+        default=None,
+        help=f"Explicit top-p threshold (default: {defaults['cumulative_prob_threshold']}).",
+    )
+    group.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help=f"Random seed (default: {defaults['seed']}).",
+    )
+
+
+def _add_forced_answer_arguments(parser: argparse.ArgumentParser) -> None:
+    defaults = _get_field_defaults(ForcedAnswerConfig)
+    group = parser.add_argument_group("Forced answer exit hyperparameters")
+    group.add_argument(
+        "--forced-answer-inject-text",
+        type=str,
+        default=None,
+        help=f"Text injected when budget is exhausted (default: {defaults['inject_text']!r}).",
+    )
+    group.add_argument(
+        "--forced-answer-token-limit",
+        type=int,
+        default=None,
+        help=f"Max tokens after forced answer injection (default: {defaults['token_limit']}).",
+    )
+
+
+def _add_policy_arguments(parser: argparse.ArgumentParser) -> None:
+    soft_defaults = _get_field_defaults(SoftThinkingPolicyConfig)
+    swi_defaults = _get_field_defaults(SwiReasoningPolicyConfig)
+    selar_defaults = _get_field_defaults(SeLaRPolicyConfig)
+    group = parser.add_argument_group("Policy-specific hyperparameters")
+    group.add_argument(
+        "--soft-thinking-entropy-threshold",
+        type=float,
+        default=None,
+        help=f"SoftThinking cold-stop entropy threshold (default: {soft_defaults['entropy_threshold']}).",
+    )
+    group.add_argument(
+        "--soft-thinking-min-confident-steps",
+        type=int,
+        default=None,
+        help=f"SoftThinking cold-stop min confident steps (default: {soft_defaults['min_confident_steps']}).",
+    )
+    group.add_argument(
+        "--swi-explicit-to-latent-window",
+        type=int,
+        default=None,
+        help=f"SwiReasoning explicit-to-latent dwell window (default: {swi_defaults['explicit_to_latent_window']}).",
+    )
+    group.add_argument(
+        "--swi-max-switch-count",
+        type=int,
+        default=None,
+        help=f"SwiReasoning max switch count (default: {swi_defaults['max_switch_count']}).",
+    )
+    group.add_argument(
+        "--swi-convergence-inject-text",
+        type=str,
+        default=None,
+        help=f"SwiReasoning convergence inject text (default: {swi_defaults['convergence_inject_text']!r}).",
+    )
+    group.add_argument(
+        "--selar-entropy-threshold",
+        type=float,
+        default=None,
+        help=f"SeLaR normalized entropy threshold (default: {selar_defaults['entropy_threshold']}).",
+    )
+
+
+def _add_execution_arguments(parser: argparse.ArgumentParser) -> None:
+    group = parser.add_argument_group("Execution & storage paths")
+    group.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Limit number of benchmark samples to evaluate (default: all).",
+    )
+    group.add_argument(
+        "--output-root",
+        type=Path,
+        default=DEFAULT_OUTPUT_ROOT,
+        help=f"Root directory for auto-named runs (default: {DEFAULT_OUTPUT_ROOT}).",
+    )
+    group.add_argument(
+        "--run-dir",
+        type=Path,
+        default=None,
+        help="Explicit run output directory (overrides --output-root/<auto-run-name>).",
+    )
+    group.add_argument(
+        "--model-cache-dir",
+        type=Path,
+        default=None,
+        help="Optional HuggingFace model cache directory.",
+    )
+    group.add_argument(
+        "--data-cache-dir",
+        type=Path,
+        default=None,
+        help="Optional HuggingFace datasets cache directory.",
+    )
