@@ -39,12 +39,14 @@ class InferenceEngine(InferenceEngineInboundPort):
         model: ModelOutboundPort,
         data_ops: DataOpsOutboundPort,
         policy: SwitchingPolicyOutboundPort,
-        latent_stepper: LatentStepperOutboundPort | None = None,
+        latent_stepper: LatentStepperOutboundPort | None,
+        think_end_text: str,
     ) -> None:
         self.model = model
         self.data_ops = data_ops
         self.policy = policy
         self.latent_stepper = latent_stepper
+        self.think_end_text = think_end_text
 
     def generate(self, generation_input: GenerationInput) -> GenerationOutput:
         session = self._prefill(generation_input)
@@ -244,8 +246,8 @@ class InferenceEngine(InferenceEngineInboundPort):
     def _extract_answer_segment(
         self, full_text: str, session: _GenerationSession
     ) -> str:
-        if "</think>" in full_text:
-            return full_text.rsplit("</think>", maxsplit=1)[-1]
+        if self.think_end_text and self.think_end_text in full_text:
+            return full_text.rsplit(self.think_end_text, maxsplit=1)[-1]
         if session.answer_start_idx is not None:
             return self.model.decode(session.generated_ids[session.answer_start_idx :])
         return full_text
