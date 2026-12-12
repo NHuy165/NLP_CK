@@ -13,5 +13,6 @@ def format_multiple_choice_prompt(sample: BenchmarkSample) -> str:
     return (
         f"Question:\n{sample.question}\n\n"
         f"Options:\n{formatted_options}\n\n"
-        f"Reason step by step and put ONLY the final option letter ({choices_label}) inside \\boxed{{}}."
+        f"Reason step by step, then conclude with ONLY the final option letter "
+        f"({choices_label}) inside \\boxed{{}}, for example \\boxed{{{sorted_keys[0]}}}."
     )
