@@ -13,7 +13,10 @@ from src.pipeline.config.modules.model_config import ModelConfig
 from src.pipeline.factories.utils.dtype_resolver import resolve_torch_dtype
 
 
-def build_model(config: ModelConfig) -> HuggingFaceCausalLMBase:
+def build_model(
+    config: ModelConfig,
+    cache_dir: str | None,
+) -> HuggingFaceCausalLMBase:
     torch_dtype = resolve_torch_dtype(config.model_dtype)
     load_in_8bit = config.quantization == QuantizationMode.INT8
     load_in_4bit = config.quantization == QuantizationMode.INT4
@@ -24,6 +27,7 @@ def build_model(config: ModelConfig) -> HuggingFaceCausalLMBase:
             device_map=config.device_map,
             load_in_8bit=load_in_8bit,
             load_in_4bit=load_in_4bit,
+            cache_dir=cache_dir,
         )
 
     if config.model_name == ModelName.DEEPSEEK_R1_DISTILL_QWEN_7B:
@@ -32,6 +36,7 @@ def build_model(config: ModelConfig) -> HuggingFaceCausalLMBase:
             device_map=config.device_map,
             load_in_8bit=load_in_8bit,
             load_in_4bit=load_in_4bit,
+            cache_dir=cache_dir,
         )
 
     raise ValueError(f"Unsupported model: {config.model_name}")

@@ -18,3 +18,33 @@ class BenchmarkSummary:
     avg_explicit_entropy: float
     avg_elapsed_seconds: float
     results: list[SampleResult]
+
+
+def aggregate_benchmark_summary(results: list[SampleResult]) -> BenchmarkSummary:
+    assert len(results) >= 1
+
+    total_samples = len(results)
+    correct_count = sum(1 for r in results if r.is_correct)
+    unparsed_count = sum(1 for r in results if r.predicted_answer is None)
+
+    return BenchmarkSummary(
+        total_samples=total_samples,
+        correct_count=correct_count,
+        unparsed_count=unparsed_count,
+        accuracy=correct_count / total_samples,
+        avg_explicit_tokens=sum(r.explicit_tokens for r in results) / total_samples,
+        avg_latent_steps=sum(r.latent_steps for r in results) / total_samples,
+        avg_latent_to_explicit_switches=sum(
+            r.latent_to_explicit_switches for r in results
+        )
+        / total_samples,
+        avg_explicit_to_latent_switches=sum(
+            r.explicit_to_latent_switches for r in results
+        )
+        / total_samples,
+        avg_latent_entropy=sum(r.avg_latent_entropy for r in results) / total_samples,
+        avg_explicit_entropy=sum(r.avg_explicit_entropy for r in results)
+        / total_samples,
+        avg_elapsed_seconds=sum(r.elapsed_seconds for r in results) / total_samples,
+        results=results,
+    )

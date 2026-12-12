@@ -7,10 +7,15 @@ from src.benchmarks.core.benchmark_sample import BenchmarkSample
 
 
 class MedQALoader(BenchmarkLoader):
-    def load(self, limit: int | None = None) -> list[BenchmarkSample]:
+    def load(
+        self,
+        limit: int | None,
+        cache_dir: str | None,
+    ) -> list[BenchmarkSample]:
         dataset = load_dataset(
             "GBaker/MedQA-USMLE-4-options",
             split="test",
+            cache_dir=cache_dir,
         )
 
         if limit is not None:
@@ -22,7 +27,7 @@ class MedQALoader(BenchmarkLoader):
 
             samples.append(
                 BenchmarkSample(
-                    sample_id=f"medqa_{'test'}_{idx}",
+                    sample_id=f"medqa_test_{idx}",
                     question=row["question"].strip(),
                     options={
                         k.strip().upper(): v.strip() for k, v in row["options"].items()

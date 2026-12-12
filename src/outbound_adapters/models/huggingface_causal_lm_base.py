@@ -17,6 +17,7 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
         device_map: str,
         load_in_8bit: bool,
         load_in_4bit: bool,
+        cache_dir: str | None,
     ) -> None:
         assert not (load_in_8bit and load_in_4bit)
 
@@ -29,13 +30,17 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
                 bnb_4bit_compute_dtype=torch_dtype,
             )
 
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name_or_path)
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            model_name_or_path,
+            cache_dir=cache_dir,
+        )
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name_or_path,
             dtype=torch_dtype,
             device_map=device_map,
             use_kernels=False,
             quantization_config=quantization_config,
+            cache_dir=cache_dir,
         )
         self.model.eval()
 
@@ -91,7 +96,7 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
         with torch.no_grad():
             outputs = self.model(
                 inputs_embeds=embeds_tensor,
-                cache=cache,
+                past_key_values=cache,
                 use_cache=True,
             )
 

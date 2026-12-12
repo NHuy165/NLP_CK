@@ -5,7 +5,10 @@ from src.benchmarks.core.benchmark_sample import BenchmarkSample
 from src.domain.data_structures.generation_input import GenerationInput
 from src.domain.ports.inbound.inference_engine import InferenceEngineInboundPort
 from src.evaluation.answer_extractor import AnswerExtractor
-from src.evaluation.benchmark_summary import BenchmarkSummary
+from src.evaluation.benchmark_summary import (
+    BenchmarkSummary,
+    aggregate_benchmark_summary,
+)
 from src.evaluation.sample_result import SampleResult
 
 
@@ -42,7 +45,7 @@ class BenchmarkRunner:
             if on_sample_completed is not None:
                 on_sample_completed(result)
 
-        return self._aggregate_summary(results)
+        return aggregate_benchmark_summary(results)
 
     def _evaluate_sample(self, sample: BenchmarkSample) -> SampleResult:
         generation_input = GenerationInput(
@@ -74,32 +77,4 @@ class BenchmarkRunner:
             avg_explicit_entropy=output.avg_explicit_entropy,
             elapsed_seconds=elapsed_seconds,
             generated_text=output.text,
-        )
-
-    def _aggregate_summary(self, results: list[SampleResult]) -> BenchmarkSummary:
-        total_samples = len(results)
-        correct_count = sum(1 for r in results if r.is_correct)
-        unparsed_count = sum(1 for r in results if r.predicted_answer is None)
-
-        return BenchmarkSummary(
-            total_samples=total_samples,
-            correct_count=correct_count,
-            unparsed_count=unparsed_count,
-            accuracy=correct_count / total_samples,
-            avg_explicit_tokens=sum(r.explicit_tokens for r in results) / total_samples,
-            avg_latent_steps=sum(r.latent_steps for r in results) / total_samples,
-            avg_latent_to_explicit_switches=sum(
-                r.latent_to_explicit_switches for r in results
-            )
-            / total_samples,
-            avg_explicit_to_latent_switches=sum(
-                r.explicit_to_latent_switches for r in results
-            )
-            / total_samples,
-            avg_latent_entropy=sum(r.avg_latent_entropy for r in results)
-            / total_samples,
-            avg_explicit_entropy=sum(r.avg_explicit_entropy for r in results)
-            / total_samples,
-            avg_elapsed_seconds=sum(r.elapsed_seconds for r in results) / total_samples,
-            results=results,
         )

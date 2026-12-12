@@ -15,6 +15,7 @@ class DeepSeekR1DistillQwenModel(HuggingFaceCausalLMBase):
         device_map: str,
         load_in_8bit: bool,
         load_in_4bit: bool,
+        cache_dir: str | None,
     ) -> None:
         super().__init__(
             model_name_or_path=model_name_or_path,
@@ -22,6 +23,7 @@ class DeepSeekR1DistillQwenModel(HuggingFaceCausalLMBase):
             device_map=device_map,
             load_in_8bit=load_in_8bit,
             load_in_4bit=load_in_4bit,
+            cache_dir=cache_dir,
         )
         assert getattr(self.tokenizer, "chat_template", None) is not None
 
