@@ -67,6 +67,7 @@ class BenchmarkSupportTests(unittest.TestCase):
             selection=BenchmarkSelection(question_type="short_answer"),
         )
         self.assertEqual(first_short[0].options, {})
+        self.assertEqual(first_short[0].submission_id, 1)
         self.assertIsNone(first_short[0].answer_key)
 
         first_choice = loader.load(
@@ -325,7 +326,7 @@ class BenchmarkSupportTests(unittest.TestCase):
             store = ResultStore(Path(temporary_directory))
             samples = [
                 BenchmarkSample(
-                    sample_id="8138",
+                    sample_id="internal-vbench-1",
                     question="Question",
                     options={},
                     answer_key=None,
@@ -335,7 +336,7 @@ class BenchmarkSupportTests(unittest.TestCase):
             store.save_submission(
                 BenchmarkName.VBENCH,
                 samples,
-                [_result("8138", None, "A")],
+                [_result("internal-vbench-1", None, "A")],
             )
             record = json.loads(
                 (Path(temporary_directory) / "submission.jsonl")
@@ -345,7 +346,7 @@ class BenchmarkSupportTests(unittest.TestCase):
             self.assertEqual(record, {"id": 8138, "answer": "A"})
 
             samples[0] = BenchmarkSample(
-                sample_id="41-0001",
+                sample_id="internal-vmlu-1",
                 question="Question",
                 options=normalize_options(["A. one", "B. two"]),
                 answer_key=None,
@@ -354,7 +355,7 @@ class BenchmarkSupportTests(unittest.TestCase):
             store.save_submission(
                 BenchmarkName.VMLU,
                 samples,
-                [_result("41-0001", None, "B")],
+                [_result("internal-vmlu-1", None, "B")],
             )
             with (Path(temporary_directory) / "submission.csv").open(
                 encoding="utf-8",
@@ -362,6 +363,22 @@ class BenchmarkSupportTests(unittest.TestCase):
             ) as file:
                 rows = list(csv.reader(file))
             self.assertEqual(rows, [["id", "answer"], ["41-0001", "B"]])
+
+    def test_submission_export_requires_the_original_question_id(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            store = ResultStore(Path(temporary_directory))
+            sample = BenchmarkSample(
+                sample_id="1",
+                question="Question",
+                options={},
+                answer_key=None,
+            )
+            with self.assertRaisesRegex(ValueError, "source question ID"):
+                store.save_submission(
+                    BenchmarkName.VBENCH,
+                    [sample],
+                    [_result("1", None, "answer")],
+                )
 
 
 if __name__ == "__main__":

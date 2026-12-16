@@ -97,6 +97,9 @@ class ResultStore:
         if benchmark_name not in {BenchmarkName.VBENCH, BenchmarkName.VMLU}:
             return
 
+        for sample in samples:
+            self._source_question_id(sample)
+
         results_by_id = {result.sample_id: result for result in results}
         if benchmark_name == BenchmarkName.VBENCH:
             submission_path = self.run_dir / "submission.jsonl"
@@ -104,11 +107,7 @@ class ResultStore:
                 for sample in samples:
                     result = results_by_id[sample.sample_id]
                     record = {
-                        "id": (
-                            sample.submission_id
-                            if sample.submission_id is not None
-                            else sample.sample_id
-                        ),
+                        "id": self._source_question_id(sample),
                         "answer": result.predicted_answer or "",
                     }
                     file.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -122,12 +121,18 @@ class ResultStore:
                 result = results_by_id[sample.sample_id]
                 writer.writerow(
                     (
-                        sample.submission_id
-                        if sample.submission_id is not None
-                        else sample.sample_id,
+                        self._source_question_id(sample),
                         result.predicted_answer or "",
                     )
                 )
+
+    @staticmethod
+    def _source_question_id(sample: BenchmarkSample) -> str | int:
+        if sample.submission_id is None:
+            raise ValueError(
+                f"Sample {sample.sample_id!r} has no source question ID for submission."
+            )
+        return sample.submission_id
 
     def _serialize_config(self, config: PipelineConfig) -> dict[str, Any]:
         return json.loads(json.dumps(asdict(config)))
