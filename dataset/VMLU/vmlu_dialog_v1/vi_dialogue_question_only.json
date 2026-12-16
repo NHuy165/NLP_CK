@@ -1,0 +1,2194 @@
+{
+    "__count__": 210,
+    "data": [
+        {
+            "id": "dialog-000",
+            "queries": [
+                "Mình hiện đang dùng iPhone 14 Pro Max. Giới thiệu game cho mình nhé.",
+                "Mình vừa bị mất cáp sạc điện thoại di động. Mình nên mua loại cáp sạc nào?",
+                "Dung lượng pin điện thoại của mình là bao nhiêu?"
+            ]
+        },
+        {
+            "id": "dialog-001",
+            "queries": [
+                "Phải làm gì nếu luôn ghét học vật lý?",
+                "Gợi ý tôi những ý tưởng để giải bài tập vật lý?",
+                "Nhưng tôi không biết sử dụng công thức vật lý?"
+            ]
+        },
+        {
+            "id": "dialog-002",
+            "queries": [
+                "Bạn có biết hiện nay công nghệ năng lượng mới đã phát triển đến giai đoạn nào không?",
+                "Nút thắt hiện tại của các công nghệ này là gì?"
+            ]
+        },
+        {
+            "id": "dialog-003",
+            "queries": [
+                "Bạn có nghĩ du lịch đến Hà Giang vui không?",
+                "Du lịch Hà Giang cũng có một số vấn đề, bạn có biết không?",
+                "Đi mùa nào thì thích hợp?",
+                "Các thành phố xung quanh có đáng ghé thăm không?"
+            ]
+        },
+        {
+            "id": "dialog-004",
+            "queries": [
+                "Tôi muốn chơi trò chơi điện tử ở nhà với bạn bè vào cuối tuần. Bạn có đề xuất nào về trò chơi phù hợp để chơi nhiều người không?",
+                "Trò chơi thứ nhất bạn vừa đề cập được sản xuất vào năm nào và tên công ty sản xuất là gì?",
+                "Đối với trò chơi thứ hai mà bạn đề cập, công ty sản xuất có trụ sở chính ở quốc gia nào?",
+                "Công ty này còn có những trò chơi nổi tiếng nào khác?",
+                "Super Mario Bros và Mario Kart, sự khác biệt và mối liên hệ giữa hai trò chơi này là gì?"
+            ]
+        },
+        {
+            "id": "dialog-005",
+            "queries": [
+                "Tối nay tôi định nấu ăn. Bạn có thể giới thiệu cho tôi một số món ăn đơn giản được không? Tôi muốn ba món và trong đó có một món canh.",
+                "Tôi muốn nấu những món nào có cá, sườn và mướp đắng.",
+                "Tôi không thích ăn cay."
+            ]
+        },
+        {
+            "id": "dialog-006",
+            "queries": [
+                "Tôi rất thích ăn cay, có lẽ tôi là người Tứ Xuyên.",
+                "Bạn đã từng ăn vịt quay chưa? Nó có mùi thực sự tốt.",
+                "Nhưng tôi cũng lo lắng, sau khi ăn đồ cay, tôi hay bị tiêu chảy và hậu môn rất đau.",
+                "Có cách nào làm dịu cơn đau sử dụng hoa cúc không?",
+                "Nó có thực sự hiệu quả không?",
+                "Vậy tối nay chúng ta đi ăn lẩu cay nhé."
+            ]
+        },
+        {
+            "id": "dialog-007",
+            "queries": [
+                "Vì sao mỗi lần gội đầu tóc lại rụng nhiều?",
+                "Có gợi ý nào hay không?",
+                "Tôi vẫn có thể uốn tóc được đúng không?",
+                "Tôi cũng muốn nhuộm tóc, tôi muốn nhuộm màu xanh lá cây."
+            ]
+        },
+        {
+            "id": "dialog-010",
+            "queries": [
+                "Cho tôi gợi ý các món cho bữa tối đi",
+                "Gần đây tôi bị đau bụng nên vẫn cần ăn nhẹ hơn. Trong số những món ăn bạn đề cập, món nào thân thiện với hệ tiêu hóa hơn?",
+                "Món thứ hai nghe có vẻ ngon. Có cách nào để chế biến món này không?"
+            ]
+        },
+        {
+            "id": "dialog-011",
+            "queries": [
+                "Thành nhà Hồ, Thanh Hóa thuộc địa phận xã và huyện nào?",
+                "Ngoài địa điểm này, bạn có thể ghé thăm những điểm tham quan nổi tiếng nào khác ở Thanh Hóa không?",
+                "Làm cách nào để đến thành nhà Hồ từ Hà Nội vậy?",
+                "Ngoài thành nhà Hồ, còn có điểm tham quan nào đáng tham quan tương tự địa điểm này nữa?"
+            ]
+        },
+        {
+            "id": "dialog-012",
+            "queries": [
+                "Tôi muốn mua váy thể thao. Bạn có thể giới thiệu một số thương hiệu thời trang thể thao không?",
+                "Trong số những thương hiệu này, thương hiệu nào có giá thấp nhất?"
+            ]
+        },
+        {
+            "id": "dialog-013",
+            "queries": [
+                "Bạn có biết gì về khai thác dữ liệu không?",
+                "Các ứng dụng là gì?",
+                "Xu hướng phát triển của các ứng dụng này là gì?"
+            ]
+        },
+        {
+            "id": "dialog-015",
+            "queries": [
+                "Tôi đã tốt nghiệp và đi làm nhiều năm, năm nay tôi chuẩn bị đi du lịch nước ngoài và muốn trau dồi khả năng nói tiếng Anh của mình, có cách nào tốt không?",
+                "Có ứng dụng nào hữu ích không? Tôi muốn dành chút thời gian rảnh rỗi để học.",
+                "Nhân tiện, tôi cũng muốn học tiếng Nhật. Tôi có thể học tiếng Nhật bằng ứng dụng trên không?"
+            ]
+        },
+        {
+            "id": "dialog-016",
+            "queries": [
+                "Công nghệ thông tin có mang lại nhiều lợi ích cho con người?",
+                "Làm thế nào công nghệ này giúp mọi người tiếp thu kiến thức nhanh hơn?"
+            ]
+        },
+        {
+            "id": "dialog-017",
+            "queries": [
+                "Bạn có biết có bao nhiêu dây thần kinh sọ não?",
+                "Bạn có thể liệt kê chi tiết được không?"
+            ]
+        },
+        {
+            "id": "dialog-018",
+            "queries": [
+                "Sếp đã giao cho tôi một nhiệm vụ mà tôi thấy khó thực hiện. Các bạn giúp mình suy nghĩ xem bài này phải làm như thế nào: Lãnh đạo yêu cầu tôi sử dụng ppt để vẽ cây nhiệm vụ gồm 1, 2 và 3 cấp độ phân loại. Làm thế nào để vẽ tốt hơn?",
+                "Ồ, để tôi thử xem.",
+                "Tôi không biết vẽ hình elip, tôi nên giải quyết nó như thế nào?",
+                "Bạn có thể tiếp tục làm đẹp nó được không?"
+            ]
+        },
+        {
+            "id": "dialog-019",
+            "queries": [
+                "Tôi nên làm gì nếu cháu tôi kém môn toán?",
+                "Cái này quá trừu tượng, cậu ấy hiện đang học lớp 9 trung học cơ sở, thường xuyên trượt môn toán, tôi muốn tìm cho cậu ấy một trường luyện thi.",
+                "Giáo viên của cậu ấy dạy kèm lớp nhỏ khoảng 10 người, nhưng tôi lo rằng mình sẽ không học tốt với quá nhiều người. Tôi muốn tìm một sinh viên đại học dạy kèm riêng cho cậu ấy. Bạn nghĩ sao?"
+            ]
+        },
+        {
+            "id": "dialog-020",
+            "queries": [
+                "Xin chào, tôi có thể mua sản phẩm điện tử tốt ở đâu?",
+                "Bạn có gợi ý thương hiệu máy tính nào không?",
+                "Chúng ta nên xem xét những khía cạnh nào?",
+                "Nếu mình chỉ sử dụng cho công việc văn phòng hàng ngày và không có yêu cầu cao về hiệu năng máy tính thì loại máy tính nào phù hợp hơn?"
+            ]
+        },
+        {
+            "id": "dialog-021",
+            "queries": [
+                "Triều đại nhà Hán cuối cùng ở Trung Quốc là triều đại nào?",
+                "Ai là vị hoàng đế lập quốc?",
+                "Ai là vị hoàng đế cuối cùng khi triều đại này sụp đổ?"
+            ]
+        },
+        {
+            "id": "dialog-022",
+            "queries": [
+                "Gần đây tôi hơi buồn chán, bạn có gợi ý gì giải trí không?",
+                "Tôi chán nghe nhạc và thích xem phim hơn. Bạn có gợi ý phim hay nào không?",
+                "Đã xem những phim này rồi, còn phim nào hay nữa không?",
+                "Những cái này đều hay, nhưng gần đây tôi muốn xem một số bộ phim có chiều sâu với một số cuộc thảo luận triết học. Bạn có đề xuất gì không?"
+            ]
+        },
+        {
+            "id": "dialog-023",
+            "queries": [
+                "Doanh thu phòng vé của Lật Mặt 2 đạt bao nhiêu?",
+                "Doanh thu phòng vé cao hơn hay thấp hơn Lật Mặt?",
+                "Tại sao?",
+                "Bạn có thể giới thiệu thêm cho tôi một số phim theo thể loại này được không?"
+            ]
+        },
+        {
+            "id": "dialog-025",
+            "queries": [
+                "Làm thế nào để chọn được ngôi nhà phù hợp?",
+                "Làm thế nào để đăng ký thế chấp?",
+                "Đầu tư vào bất động sản như thế nào cho hợp lý"
+            ]
+        },
+        {
+            "id": "dialog-026",
+            "queries": [
+                "Khái niệm cơ bản về điện toán ranh giới là gì? Câu trả lời cần phải có ít hơn 50 từ.",
+                "Một số ứng dụng điển hình là gì?",
+                "Những học giả nổi tiếng trong lĩnh vực này là ai, hãy liệt kê ít nhất 3 người trong số họ?",
+                "Các tác phẩm của học giả đầu tiên là gì?"
+            ]
+        },
+        {
+            "id": "dialog-027",
+            "queries": [
+                "Bạn có biết ai là diễn viên chính trong \"Blood 2015\"",
+                "Bạn có thể kể ngắn gọn cho tôi nghe về cốt truyện của bộ phim này không?"
+            ]
+        },
+        {
+            "id": "dialog-028",
+            "queries": [
+                "Thierry Henry gia nhập Arsenal vào năm nào?",
+                "Anh ấy giải nghệ vào năm nào?",
+                "Kỹ thuật nổi trội của anh ấy là gì?",
+                "Anh ấy giải nghệ ở câu lạc bộ nào?"
+            ]
+        },
+        {
+            "id": "dialog-029",
+            "queries": [
+                "Tôi muốn hỏi bạn về lịch sử Việt Nam. Việt Nam đã trải qua những triều đại nào trong lịch sử ?",
+                "Liệt kê những vị hoàng đế nổi bật nhất của mỗi triều đại",
+                "Tôi nghĩ Lê Thánh Tông là vị hoàng đế trị vì tốt nhất, bạn có ý kiến khác không?",
+                "Tại sao việc cải cách lại quan trọng như vậy?",
+                "Ai đã tiêu diệt vương triều thứ tư vừa nhắc đến?"
+            ]
+        },
+        {
+            "id": "dialog-030",
+            "queries": [
+                "Cuối tuần này tôi muốn bay tới Hà Nội ăn phở, bạn lên kế hoạch giúp tôi",
+                "Khởi hành từ Đà Nẵng",
+                "Tôi sẽ rời đi sau khi tan làm vào tối thứ Sáu. Khi nào tôi có thể đến Hà Nội?",
+                "Được rồi, tôi muốn ăn một ít đồ ăn nhẹ vào đêm khuya khi mới tới, hãy giới thiệu cho tôi ít đồ ăn vặt.",
+                "Thứ bảy và chủ nhật tôi muốn tới Hạ Long để ngắm biển, giới thiệu địa điểm thích hợp nhất.",
+                "Được rồi, tôi muốn ăn lẩu hải sản với 2 ngày ở đấy, kiếm cho tôi 1 vài nhà hàng",
+                "Tôi muốn giới thiệu một nơi thuận tiện hơn để ở, khoảng cách tương đối vừa phải đến các nhà hàng và điểm tham quan"
+            ]
+        },
+        {
+            "id": "dialog-031",
+            "queries": [
+                "Tôi đến từ Bắc Kinh",
+                "Bây giờ tôi sống ở Quảng Châu",
+                "Tôi sẽ làm việc ở Thành Đô",
+                "Bạn trai tôi đến từ Hoa Kỳ",
+                "Anh ấy làm việc trong ngành tài chính",
+                "Chúng tôi sắp kết hôn ở Vương quốc Anh",
+                "Chúng tôi sẽ kết hôn Úc cho tuần trăng mật của chúng ta",
+                "Chúng ta sẽ đến Nam Cực lần nữa Penguin",
+                "Đoán xem quê hương của tôi ở đâu?",
+                "Bạn có nghĩ bây giờ tôi đã kết hôn rồi không?",
+                "Tôi sẽ đi xem chim cánh cụt với ai?"
+            ]
+        },
+        {
+            "id": "dialog-032",
+            "queries": [
+                "Mùa tốt nghiệp năm cuối đến rồi",
+                "Có chút buồn và có chút lo lắng",
+                "Thật buồn khi mỗi người phải đi một con đường riêng, không biết khi nào chúng ta mới có thể gặp lại nhau",
+                "Luận văn tốt nghiệp sẽ được nộp vào tháng sau. Mình không biết viết như thế nào, bạn có thể cho mình lời khuyên được không?",
+                "Chuyên ngành của tôi là kỹ thuật thông tin điện tử. Bạn có thể giới thiệu cho tôi một số hướng đi được không?",
+                "Hãy cho tôi một bản phác thảo dựa trên hướng này."
+            ]
+        },
+        {
+            "id": "dialog-033",
+            "queries": [
+                "Bạn nghĩ gì về bộ phim \"Dòng sông phẳng lặng\"",
+                "Phim thể hiện lòng yêu nước như thế nào?",
+                "Ai là diễn viên chính?",
+                "Có phim nào tương tự không?",
+                "Bạn có thể giới thiệu một số thể loại phim khác của diễn viên này không?"
+            ]
+        },
+        {
+            "id": "dialog-035",
+            "queries": [
+                "Ai đóng vai nam chính trong Inception?",
+                "Anh ấy đến từ nước nào?"
+            ]
+        },
+        {
+            "id": "dialog-036",
+            "queries": [
+                "Viết JD cho vị trí kỹ sư test",
+                "Công ty chỉ tuyển PM nên đổi JD nhé",
+                "PM cũng đã full nên phải chuyển JD thành trợ lý giám đốc"
+            ]
+        },
+        {
+            "id": "dialog-038",
+            "queries": [
+                "Trường tiểu học nào tốt nhất ở Hồ Chí Minh?",
+                "Chúng ta nên học tập và phát triển thói quen học tập tốt ở trường tiểu học như thế nào?",
+                "Trường tiểu học tốt nhất mà bạn đề cập là ở đâu?",
+                "Trường tiểu học này thuộc khu vực nào?",
+                "Đội ngũ giảng viên thế nào?",
+                "Kỳ thi tuyển sinh tiểu học này có khó không?",
+                "Cách học tiếng Anh ở trường tiểu học",
+                "Thế còn Kỳ thi Olympic Toán tiểu học thì sao? Thi những gì vậy",
+                "Lợi ích của việc học Olympic Toán là gì?",
+                "việc thi vào cấp 2 ở Hồ Chí Minh khó khăn như thế nào?",
+                "Việc học Olympic Toán sẽ khó khăn như thế nào? Có ích không?"
+            ]
+        },
+        {
+            "id": "dialog-039",
+            "queries": [
+                "Trái đất nằm trong thiên hà nào?",
+                "Có bao nhiêu hành tinh trong thiên hà này?",
+                "Xét về kích thước, Trái đất xếp ở vị trí nào trong hệ Mặt Trời?"
+            ]
+        },
+        {
+            "id": "dialog-040",
+            "queries": [
+                "Gợi ý một số loại bảo hiểm y tế phù hợp với bố mẹ tôi.",
+                "Tôi cần loại liên quan đến bảo hiểm y tế bệnh hiểm nghèo.",
+                "Điều kiện mua loại bảo hiểm đầu tiên là gì?",
+                "Người trên 60 tuổi có mua được không?",
+                "Loại thứ hai có ổn không?",
+                "Ngoài độ tuổi, những yếu tố nào khác cần được cân nhắc khi lựa chọn sản phẩm bảo hiểm y tế?",
+                "Người già dễ mắc những bệnh nguy hiểm nào?",
+                "Hãy cho tôi một số gợi ý phòng ngừa.",
+                "Khi mua bảo hiểm, tôi có thể che giấu thông tin về tình trạng thể chất của mình không?",
+                "Trong số một số loại bảo hiểm y tế mà bạn giới thiệu cho tôi phù hợp với bố mẹ tôi, loại bảo hiểm đầu tiên là gì?"
+            ]
+        },
+        {
+            "id": "dialog-041",
+            "queries": [
+                "Bạn có biết trí tuệ nhân tạo đã mang lại những cải cách gì cho ngành CNTT",
+                "Trí tuệ nhân tạo có thay thế công việc của con người",
+                "Trí tuệ nhân tạo có thể làm việc cùng với con người không?"
+            ]
+        },
+        {
+            "id": "dialog-042",
+            "queries": [
+                "Các loại khí phổ biến là gì?",
+                "Đặc điểm của mỗi loại là gì?"
+            ]
+        },
+        {
+            "id": "dialog-043",
+            "queries": [
+                "Uống quá ít nước có hại gì cho cơ thể?",
+                "Uống quá nhiều nước có hại gì cho cơ thể?",
+                "Uống nước nóng hay nước đá tốt hơn?",
+                "Tại sao người Trung Quốc thích uống nước nóng?"
+            ]
+        },
+        {
+            "id": "dialog-044",
+            "queries": [
+                "Sự phát triển của khoa học máy tính thực sự rất nhanh trong những năm gần đây. Bạn có để ý không?",
+                "Đúng vậy, các lĩnh vực ứng dụng của máy tính ngày càng trở nên rộng rãi hơn. Tôi nghe nói trí tuệ nhân tạo và phân tích dữ liệu lớn là những hướng phổ biến trong khoa học máy tính hiện nay, bạn nghĩ sao?",
+                "Ngoài trí tuệ nhân tạo và phân tích dữ liệu lớn, tôi còn nghe nói công nghệ blockchain cũng là một chủ đề nóng. Bạn biết gì về điều này không?",
+                "Quả thực, triển vọng phát triển trong tương lai của chuyên ngành máy tính là rất rộng lớn. Là sinh viên chuyên ngành máy tính, chúng ta phải không ngừng học hỏi, cập nhật kiến thức để thích ứng với ngành công nghiệp đang thay đổi nhanh chóng này.",
+                "Đúng vậy! Chúng ta hãy cùng nhau hợp tác để đáp ứng những thách thức và cơ hội cho sự phát triển của nghề máy tính!"
+            ]
+        },
+        {
+            "id": "dialog-045",
+            "queries": [
+                "Nguồn gốc của loài người được tìm thấy từ lúc nào",
+                "Ai tìm thấy điều này",
+                "Họ ở đâu?",
+                "Giới thiệu về Thời đại Khỉ.", 
+                "Giới thiệu về thời kỳ sơ khai của loài người.", 
+                "Giới thiệu về thời đại của tổ tiên chúng ta.", 
+                "Giới thiệu về thời đại loài người hiện đại.",
+                "Giới thiệu về thời đại loài người hiện nay.",
+                "Tổng cộng nó đã trải qua bao nhiêu thời kì?"
+            ]
+        },
+        {
+            "id": "dialog-046",
+            "queries": [
+                "AIDS là gì?",
+                "Hãy kể cho tôi nghe về lịch sử của nó",
+                "Biểu hiện lâm sàng là gì?",
+                "Phương pháp điều trị là gì?",
+                "Tỷ lệ tử vong do căn bệnh này là bao nhiêu?",
+                "Các biện pháp phòng ngừa là gì?",
+                "Có thuốc nào chữa được bệnh này không?",
+                "Bệnh giang mai là gì?",
+                "Nó lây lan như thế nào?",
+                "Các biểu hiện lâm sàng là gì?",
+                "Các biện pháp phòng ngừa là gì?"
+            ]
+        },
+        {
+            "id": "dialog-047",
+            "queries": [
+                "Bạn có biết bộ phim hoạt hình có tên \"Coco\" không? Bạn có biết nó được phát hành khi nào không?",
+                "Ai là đạo diễn",
+                "Bạn có biết How to Train Your Dragon được phát sóng khi nào không?", 
+                "Nhân vật chính là ai?",
+                "phim đầu tiên tôi hỏi cốt truyện là gì?",
+                "Nhân vật chính của phim hoạt hình thứ hai có một con rồng thân thiết tên là gì?"
+            ]
+        },
+        {
+            "id": "dialog-048",
+            "queries": [
+                "Bạn có nghĩ sẽ có phương pháp chữa khỏi bệnh COVID-19 không?",
+                "Bạn có nghe nói rằng một số loại thuốc đã được phê duyệt để điều trị COVID-19 không? Chúng có được coi là thuốc hiệu quả không?",
+                "Phương pháp hiệu quả nhất hiện nay là tiêm phòng phải không?",
+                "Có vẻ như chúng ta cần tiếp tục chú ý đến những nghiên cứu và hướng dẫn mới nhất từ bộ y tế?",
+                "Làm thế nào chúng ta có thể giảm nguy cơ lây nhiễm bây giờ?",
+                "Có loại thuốc nào có thể tăng cường khả năng miễn dịch chống lại COVID-19 không?",
+                "Có cách nào khác để ngăn chặn dịch bệnh này không?",
+                "Hiện tại có vẻ như dịch bệnh này mới sẽ còn tồn tại lâu dài phải không?",
+                "Cộng đồng khoa học toàn cầu đã hợp tác phát triển các loại thuốc mới chưa?",
+                "Vậy thì chúng ta hãy cầu nguyện để các nhà khoa học có thể tìm ra phương pháp chữa trị càng sớm càng tốt nhé?"
+            ]
+        },
+        {
+            "id": "dialog-049",
+            "queries": [
+                "Ngày mai tôi muốn đi du lịch Phú Yên, xin hãy giúp tôi lên kế hoạch.",
+                "Từ Sài Gòn đi ô tô mất bao lâu?",
+                "Khi tới đó tôi muốn ăn đặc sản địa phương, bạn có thể giới thiệu cho tôi được không?",
+                "Được rồi, tôi sẽ ăn thật nhiều."
+            ]
+        },
+        {
+            "id": "dialog-050",
+            "queries": [
+                "Loài nhân sâm nổi tiếng nhất ở việt nam là gì?",
+                "Tại sao nó lại đặc biệt và nổi tiếng vậy",
+                "Có thể ăn trực tiếp được không? Giá nhân sâm này như thế nào?",
+                "Có thể tìm nó ở đâu?",
+                "Món ngon nào nhất định phải thử một lần khi tới đó?"
+            ]
+        },
+        {
+            "id": "dialog-051",
+            "queries": [
+                "Tôi biết đến thuật ngữ \"nhà ở xã hội\" khi tôi mua nhà và tôi đang thắc mắc nó có nghĩa là gì?",
+                "Vậy làm sao để tôi mua được nhà kiểu này?",
+                "lợi ích của nó là gì",
+                "Sau khi mua nhà, có được bán luôn không",
+                "Sau khi mua nhà, khi trang trí nhà cần chú ý những gì?",
+                "Các bước trang trí sau khi mua nhà mới là gì?",
+                "Làm cách nào để loại bỏ formaldehyde sau khi trang trí ngôi nhà mới của mình?",
+                "Có cách nào để giảm lượng formaldehyde trong quá trình trang trí không?",
+                "Sơn có hàm lượng formaldehyde thấp là gì?"
+            ]
+        },
+        {
+            "id": "dialog-052",
+            "queries": [
+                "Mục đích cải cách của Quang Trung là gì?",
+                "Nguyên nhân sâu xa của cuộc cải cách này là gì?",
+                "Nội dung chính của cuộc cải cách chính trị là gì?",
+                "Về khía cạnh kinh tế thì sao?",
+                "Nội dung của cải cách quân sự là gì?",
+                "Nội dung của cải cách văn hóa là gì?",
+                "Ý nghĩa của các cải cách này là gì",
+                "Những hạn chế của nó là gì?",
+                "Bạn nghĩ gì về Quang Trung",
+                "Nội dung văn hóa chủ yếu của cuộc cải cách nêu trên là gì?"
+            ]
+        },
+        {
+            "id": "dialog-053",
+            "queries": [
+                "Máy tính có phát ra nhiều bức xạ không?",
+                "Việc duy trì hệ thống thông gió trong nhà có thể ngăn chặn bức xạ máy tính không?",
+                "Trồng cây nào trong nhà được",
+                "Tất cả loại cây này có thể bảo vệ khỏi bức xạ máy tính không?",
+                "Loại cây nào có tác dụng chống bức xạ tốt nhất?",
+                "Tôi muốn trồng củ cải xanh.",
+                "Liệu cây ổ phụng có thực sự bảo vệ được khỏi bức xạ không? Tôi thấy nhiều người trồng chúng",
+                "Bạn nghĩ cây nào dễ trồng hơn?"
+            ]
+        },
+        {
+            "id": "dialog-054",
+            "queries": [
+                "Bộ phim hành động yêu thích của bạn là gì?",
+                "Ai đóng vai chính?",
+                "Bạn có tin rằng cuối cùng AI sẽ thay thế con người không?",
+                "Bộ phim đó chủ yếu kể câu chuyện gì?"
+            ]
+        },
+        {
+            "id": "dialog-055",
+            "queries": [
+                "Nên đi Nha Trang vào tháng nào?",
+                "Các thành phố lớn nhất ở phía bắc và phía nam Quảng Trị là gì?",
+                "Nếu tôi muốn du lịch đến miền Nam hãy gợi ý một số điểm tham quan",
+                "Giới thiệu về đường cao tốc Bắc-Nam",
+                "Huế có cảnh đẹp gì?",
+                "Tôi quan tâm đến hồ Xuân Hương",
+                "Tôi nên mang theo những gì khi đến Huế",
+                "Làm thế nào để đi từ Quảng Nam tới đó",
+                "Tôi đến đó vào tháng 11 có còn thích hợp không?"
+            ]
+        },
+        {
+            "id": "dialog-056",
+            "queries": [
+                "Thương mại điện tử thuộc ngành nào?",
+                "Triển vọng phát triển là gì?",
+                "Bây giờ vẫn có thể kiếm tiền bằng cách kinh doanh thương mại điện tử chứ?",
+                "Bây giờ tôi muốn kinh doanh thương mại điện tử thì phải đáp ứng những yêu cầu gì?",
+                "Cảm ơn câu trả lời của bạn."
+            ]
+        },
+        {
+            "id": "dialog-057",
+            "queries": [
+                "Bạn có biết Châu Tinh Trì không?",
+                "Có tác phẩm âm nhạc nào không?",
+                "Anh ấy có phim gì?", 
+                "Giới thiệu phim \"Em chưa 18\".", 
+                "Hãy nói về nhân vật nữ chính của bộ phim này.", 
+                "Cô ấy rất đẹp, cô ấy bao nhiêu tuổi?",
+                "Châu Tinh Trì bao nhiêu tuổi?", 
+                "Anh ấy kết hôn với ai?"
+            ]
+        },
+        {
+            "id": "dialog-058",
+            "queries": [
+                "Tại sao trời lại nóng vào mùa hè?",
+                "Tại sao việc tiếp xúc với nó lại khiến da chuyển sang màu đen?",
+                "Gần đây người ta cho rằng nằm ngửa dưới ánh nắng mặt trời rất tốt cho cơ thể con người. Điều đó có đúng không?",
+                "Mất bao lâu để một người lấy lại tông màu da sau khi tắm nắng?",
+                "Tại sao mùa đông lại lạnh thế?",
+                "Nắng mùa đông có làm rám nắng người không?",
+                "Nếu một người không phơi nắng quanh năm thì có ảnh hưởng gì đến sức khỏe không?",
+                "Mặt trời có nổ tung không?",
+                "Nếu nó phát nổ thì trái đất có bị hủy diệt không?",
+                "Nó khủng khiếp cỡ nào?"
+            ]
+        },
+        {
+            "id": "dialog-059",
+            "queries": [
+                "Hãy giới thiệu một vài địa điểm du lịch",
+                "cao lãnh có phải thủ phủ đồng tháp không",
+                "Làm thế nào để giữ an toàn khi đi du lịch?",
+                "Điểm du lịch nào phù hợp cho chuyến du lịch gia đình?",
+                "Chùa Thiên Mụ ở đâu",
+                "Tầm quan trọng của việc hiểu văn hóa và phong tục của các quốc gia và khu vực khác nhau là gì?",
+                "Làm thế nào để sắp xếp ngân sách hợp lý và kiểm soát chi phí đi lại trong quá trình du lịch?",
+                "Làm cách nào để tận dụng tối đa thời gian rảnh trong chuyến du lịch và trải nghiệm văn hóa, đặc điểm địa phương?",
+                "Làm thế nào để giải quyết các trường hợp khẩn cấp và khẩn cấp có thể xảy ra khi đi du lịch?",
+                "Làm thế nào để chuẩn bị cơ thể và sức khỏe cho chuyến hành trình dài?",
+                "Du lịch sẽ mang lại cái gì"
+            ]
+        },
+        {
+            "id": "dialog-060",
+            "queries": [
+                "Thành ngữ nào có thể dùng để miêu tả vẻ ngoài xinh đẹp của một người phụ nữ? Hãy kể cho tôi một câu",
+                "Giải thích chi tiết",
+                "Nó đến từ đâu?",
+                "Thành ngữ này có ý khen hay chê",
+                "Các câu gần giống",
+                "Thành ngữ thứ 2 ám chỉ gì",
+                "Hãy cho tôi thành ngữ trái nghĩa với thành ngữ này",
+                "Nó ý nghĩa như thế nào?"
+            ]
+        },
+        {
+            "id": "dialog-061",
+            "queries": [
+                "Xin chào, tôi muốn đi du lịch Tây Tạng. Tôi không biết nên đi vào thời điểm nào là tốt nhất?",
+                "Cảm ơn bạn đã gợi ý! Vậy những địa điểm nào đáng ghé thăm vậy",
+                "Những địa điểm này đều có vẻ tuyệt vời! Vậy tôi nên lên kế hoạch cho chuyến đi như thế nào?",
+                "Được rồi, cảm ơn bạn! Vậy bạn nên chú ý điều gì khi du lịch Tây Tạng?",
+                "Tôi muốn biết về văn hóa ẩm thực của người Tây Tạng. Ở đó có món ăn đặc biệt nào không?",
+                "món thứ hai làm từ gì vậy",
+                "ăn nó có cay lắm không"
+            ]
+        },
+        {
+            "id": "dialog-062",
+            "queries": [
+                "Tình yêu là gì?",
+                "Tầm quan trọng của nó là gì?", 
+                "Làm sao để biết bạn có thực sự yêu một ai đó hay không?", 
+                "Có vấn đề về thời gian không?", 
+                "Làm cách nào để giải quyết những khác biệt và xung đột mà nó tạo ra?", 
+                "Có nên theo đuổi sự bình đẳng không?", 
+                "có nên độc thân mãi không",
+                "Vậy làm sao để giải quyết sự khác biệt của nhau",
+                "có nên hy sinh vì nhau không",
+                "Làm thế nào để đối mặt với sự thất vọng và tổn thương?"
+            ]
+        },
+        {
+            "id": "dialog-063",
+            "queries": [
+                "Xe năng lượng mới có nghĩa là gì?",
+                "Tôi không hiểu. Bạn có thể giải thích một cách đơn giản và dễ hiểu được không?",
+                "Tôi hiểu rồi. Nó giá bao nhiêu?",
+                "Đề xuất một chiếc ô tô giá khoảng 500 triệu loại này",
+                "Có chuyên ngành để học về phát triển năng lượng sạch không?",
+                "Tôi có thể tìm mua ở đâu?",
+                "Có nhiều người mua loại xe này không?",
+                "Chính sách khác biệt khi mua xe này là gì?",
+                "Có trợ cấp của nhà nước cho mua phương tiện này không?",
+                "Có ưu điểm gì so với xe truyền thống?"
+            ]
+        },
+        {
+            "id": "dialog-064",
+            "queries": [
+                "Bạn có biết chuồn chuồn không?",
+                "Khu vực hoạt động của chuồn chuồn ở đâu?",
+                "Con mồi của chuồn chuồn là gì?",
+                "Tuổi thọ của nó là bao lâu?",
+                "Chuồn chuồn có ăn được không?",
+                "Nó có sinh con không?"
+            ]
+        },
+        {
+            "id": "dialog-065",
+            "queries": [
+                "Xin chào",
+                "Tâm trạng tồi tệ có ảnh hưởng đến cơ thể bạn không?",
+                "Làm cách nào để cải thiện nó?",
+                "Còn gì nữa không?",
+                "Nếu cách này không hiệu quả thì sao?",
+                "Tại sao mọi người lại cảm thấy đặc biệt tức giận?",
+                "Làm cách nào để xoa dịu cảm xúc này?",
+                "Bạn nên làm gì nếu muốn đánh ai đó?",
+                "Được rồi, tôi sẽ kiểm soát nó. Melatonin là gì?",
+                "Nếu cơ thể con người thiếu nó thì sao?"
+            ]
+        },
+        {
+            "id": "dialog-066",
+            "queries": [
+                "Tôi dự định đi du lịch đến Nghệ An, bạn có thể cho tôi một số lời khuyên được không?",
+                "Tôi quan tâm nhiều hơn đến lịch sử và văn hóa. Bạn đề xuất những điểm tham quan lịch sử nào?",
+                "Có món ăn nào đáng để thử ở đây không?",
+                "Bánh cu đơ có phải đặc sản ở đây không",
+                "Mua ở đâu đem về được?",
+                "Có chợ đêm nào nổi tiếng ở đó không?",
+                "Có chỗ nào để ngắm hoa ở đây không?",
+                "Cảm ơn bạn đã kiên nhẫn trả lời câu hỏi của tôi! Sau khi nghe lời giới thiệu của bạn, tôi càng mong được đi du lịch nghệ an hơn"
+            ]
+        },
+        {
+            "id": "dialog-067",
+            "queries": [
+                "Diễn viên đóng vai Harry Potter là người nước nào?",
+                "Bộ phim nào nổi tiếng ngoài Harry Potter anh ấy đóng?",
+                "Bộ phim đầu tiên mà bạn liệt kê ra mắt khi nào?",
+                "Ai là nhân vật phản diện?"
+            ]
+        },
+        {
+            "id": "dialog-068",
+            "queries": [
+                "Bạn đã từng sử dụng điện thoại của Apple chưa?",
+                "Hệ điều hành của nó là gì?",
+                "Nó chụp ảnh như thế nào?",
+                "Nó có chức năng gì đặc biệt?",
+                "Thời lượng pin của nó như thế nào?",
+                "Nó có ưu điểm gì so với các hãng điện thoại di động khác?",
+                "Tại sao giá của nó lại tương đối cao?",
+                "Nó có thể kết nối với các thiết bị khác không?",
+                "Dịch vụ hậu mãi thế nào?",
+                "Câu hỏi thứ ba của tôi là gì?"
+            ]
+        },
+        {
+            "id": "dialog-069",
+            "queries": [
+                "\"2 ngày 1 đêm việt nam\" được phát sóng trên đài nào vậy",
+                "Khi nào phát sóng?",
+                "Chương trình này có những thành viên nào?",
+                "Nó được mua bản quyền của hàn quốc phải không",
+                "Giới thiệu về Trường Giang",
+                "Giới thiệu về Ngô Kiến Huy",
+                "Biệt danh của anh ta là gì",
+                "Biệt danh của Trường Giang trong 2 ngày 1 đêm là gì"
+            ]
+        },
+        {
+            "id": "dialog-070",
+            "queries": [
+                "Lĩnh vực CNTT bao gồm những gì? Bạn có thể giới thiệu nó cho tôi được không?",
+                "Bạn có thể giới thiệu chi tiết về phần mềm máy tính được không?",
+                "Phát triển phần mềm có thuộc ngành CNTT không?",
+                "Tôi muốn làm công việc này cần những yêu cầu gì?",
+                "Cần có chứng chỉ gì để làm việc trong lĩnh vực phát triển phần mềm?",
+                "Nhân tiện, phần cứng máy tính có thuộc ngành CNTT không?",
+                "Không phải nó thuộc về ngành sản xuất sao?",
+                "Được rồi, nếu bạn muốn làm việc trong lĩnh vực phần cứng máy tính hoặc phần mềm máy tính, cái nào tốt hơn?",
+                "Bạn có thể cho tôi biết sự khác biệt giữa chúng không?",
+                "Được rồi, câu hỏi cuối cùng là, các ngành giải trí kỹ thuật số như trò chơi, âm nhạc và video có được coi là ngành CNTT không?"
+            ]
+        },
+        {
+            "id": "dialog-072",
+            "queries": [
+                "Một số người nói rằng \"Việt Nam là một đất nước kiên cường\". Bạn có đồng ý không?", 
+                "Lý do là gì?",
+                "Lý do này rất thuyết phục, Việt Nam đã trải qua bao nhiều cuộc chiến rồi nhỉ",
+                "Việt nam thời xưa có phải là theo Nho giáo không?",
+                "Chữ nôm là chữ của người Việt hay người Trung",
+                "Câu hỏi đàu tiên tôi hỏi gì?"
+            ]
+        },
+        {
+            "id": "dialog-073",
+            "queries": [
+                "Trấn Thành là ai?",
+                "Phim hay nhất của Trấn Thành",
+                "Cuộc sống cá nhân của anh ấy như thế nào?", 
+                "Bạn đánh giá thế nào về tính cách của anh ấy?",
+                "Đặc điểm nổi bật của anh ấy là gì?", 
+                "Câu hỏi đầu tiên của tôi là gì?"
+            ]
+        },
+        {
+            "id": "dialog-074",
+            "queries": [
+                "Ngô quyền thuộc triều đại nào?",
+                "Giới thiệu ngắn gọn về ông ấy",
+                "Bí danh của anh ấy là gì?",
+                "Thành tựu chính của ông ấy là gì?",
+                "Bộ nhớ máy tính là gì?",
+                "Ổ cứng máy tính là gì?",
+                "Ngô quyền sinh ra ở đâu?",
+                "Các triệu chứng của cảm lạnh là gì?",
+                "Làm thế nào để phòng ngừa cảm lạnh?",
+                "Tại sao ngô quyền là anh hùng dân tộc"
+            ]
+        },
+        {
+            "id": "dialog-075",
+            "queries": [
+                "Giờ tôi phải chọn giữa khối tự nhiên với khối xã hội, nên chọn khối nào?",
+                "Khối xã hội học môn gì?",
+                "Còn tự nhiên thì sao?",
+                "Điểm tối đa của kỳ thi tốt nghiệp THPT là bao nhiêu?", 
+                "Bạn có thể cho tôi biết thời gian thi của môn Toán không",
+                "Tôi cảm thấy tiếng Anh của mình không tốt lắm, bạn có thể giúp gì được không?", 
+                "Bạn có thể giới thiệu cho tôi một số chỗ học tốt được không?", 
+                "Những cơ sở này có đắt không?", 
+                "Có lối đi nào khác trong cuộc sống nếu không thi đại học?",
+                "Hãy cho tôi một số cách để giải tỏa áp lực học tập."
+            ]
+        },
+        {
+            "id": "dialog-076",
+            "queries": [
+                "Bạn có biết hang động Sơn Đoòng không?",
+                "Tại sao nó đặc biệt?",
+                "Nó được phát hiện khi nào vậy?",
+                "Tại sao lại tên Sơn Đoòng?",
+                "Nó đã được đưa vào Danh sách Di sản Thế giới chưa?",
+                "Bây giờ có thể tham quan được chưa",
+                "Làm sao để được tham quan nơi này?",
+                "Tôi có cần đặt lịch hẹn trước để tham gia chuyến tham quan có hướng dẫn viên không?",
+                "Nếu tôi không thích đi du lịch theo nhóm thì có cách nào khác để tham quan không?"
+            ]
+        },
+        {
+            "id": "dialog-077",
+            "queries": [
+                "Tôi muốn học làm bánh?",
+                "Tôi muốn ăn pizza, bạn có đề xuất gì không?",
+                "Tôi muốn làm bánh Basque."
+            ]
+        },
+        {
+            "id": "dialog-078",
+            "queries": [
+                "Có phải dưa hấu chỉ có vào mùa hè?",
+                "Ở miền nam thì chỗ nào nổi tiếng nhất với quả này",
+                "Dưa hấu có những loại gì vậy",
+                "Nó có giá trị dinh dưỡng cao không?",
+                "Ai không ăn được?",
+                "Làm sao bạn biết được hàm lượng đường trong dưa hấu?",
+                "Quả được gọi là chín khi nào?",
+                "Tôi định ăn dưa hấu. Tôi có thể vừa ăn dưa hấu vừa xem TV được không?",
+                "Bạn có muốn ăn không?"
+            ]
+        },
+        {
+            "id": "dialog-079",
+            "queries": [
+                "Sự phát triển của trí tuệ nhân tạo đã cực đại chưa?",
+                "Vậy nó còn thiếu sót ở khía cạnh nào?",
+                "Vậy bạn nghĩ mình có thể cải thiện khả năng của thuật toán và mô hình bằng cách nào?",
+                "Ngoài ra, trí tuệ nhân tạo còn phải đối mặt với những thách thức gì?",
+                "Tại sao lại có những thách thức về mặt đạo đức?",
+                "Vì phải đối mặt với rất nhiều thách thức, liệu tốc độ phát triển của nó có ngày càng nhanh hơn không?",
+                "Nó sẽ được ứng dụng rộng rãi trong những lĩnh vực nào trong cuộc sống?",
+                "Với phạm vi ứng dụng đa dạng như vậy, liệu nó có thể thay thế được sức lao động của con người không?",
+                "Nó có vấn đề về an toàn không?",
+                "Chúng ta nên đảm bảo vấn đề an toàn như thế nào?"
+            ]
+        },
+        {
+            "id": "dialog-080",
+            "queries": [
+                "Làm thế nào để học tốt ngữ văn vậy",
+                "làm sao viết tốt hơn",
+                "Nếu điểm của tôi không tốt, tôi có thể tham gia lớp dạy kèm ngoài trường không?",
+                "Có lựa chọn nào khác ngoài lớp dạy kèm không?",
+                "Còn toán học thì sao?",
+                "Còn các lớp dạy kèm thì sao?",
+                "Làm thế nào bạn có thể giáo dục cháu nếu cháu không thích học và chơi với điện thoại di động hàng ngày?",
+                "Còn nữa không?",
+                "Bố mẹ giúp được gì không"
+            ]
+        },
+        {
+            "id": "dialog-081",
+            "queries": [
+                "Gia đình tôi mới mua nhà, tôi muốn mua một số loại cây xanh để hấp thụ formaldehyde và các chất có hại khác, theo bạn thế nào là tốt?",
+                "Rắc rối quá, tôi chưa nghe nói nhiều về chúng.",
+                "Thế trồng cây nào dễ nhất",
+                "Có lưu ý gì khi trồng không?"
+            ]
+        },
+        {
+            "id": "dialog-082",
+            "queries": [
+                "Trang trí nhà cửa cần những vật liệu thiết yếu nào?",
+                "Khi chọn rèm cửa bạn cần chú ý điều gì?",
+                "Phương pháp lắp đặt đèn là gì?",
+                "phòng ngủ nên lắp đèn màu gì",
+                "Những loại đèn nào phù hợp để lắp đặt trên tường?",
+                "đèn học thì sao, loại nào",
+                "Những vật liệu nào được sử dụng cho cửa ra vào và cửa sổ?",
+                "Hiện nay có nhiều người vẫn sử dụng cửa và cửa sổ bằng gỗ phải không?"
+            ]
+        },
+        {
+            "id": "dialog-083",
+            "queries": [
+                "Đề xuất trường mẫu giáo theo phong cách Montessori",
+                "Loại sữa bột nào phù hợp cho trẻ 3 tuổi",
+                "Học phí của những trường mẫu giáo này là bao nhiêu",
+                "Tôi có nên đi tham khảo trước không",
+                "Những loại sữa bột này có chất phụ gia nào không?"
+            ]
+        },
+        {
+            "id": "dialog-084",
+            "queries": [
+                "Di chuyển bằng máy bay hay tàu từ Sài Gòn tới Hà Nội",
+                "Ở hà nội có đặc sản gì?",
+                "Thời tiết mùa thu ở đấy có ổn không",
+                "Được rồi, cảm ơn bạn."
+            ]
+        },
+        {
+            "id": "dialog-085",
+            "queries": [
+                "Tôi muốn đặt một chuyến bay.",
+                "Từ sài gòn đi Thanh Hóa",
+                "Vào khoảng 10 giờ",
+                "Vậy mất bao lâu?"
+            ]
+        },
+        {
+            "id": "dialog-086",
+            "queries": [
+                "Sơn Tùng MTP là ai?",
+                "Giới thiệu anh ấy",
+                "Bài hát tiêu biểu của anh ấy là gì?",
+                "Tại sao lại có nhiều scandal vậy",
+                "Giới trẻ có thích anh ấy không",
+                "Anh ấy có tham gia gameshow không"
+            ]
+        },
+        {
+            "id": "dialog-087",
+            "queries": [
+                "Mã code là gì?",
+                "Máy chủ Web nghĩa là gì?",
+                "Phần mềm máy chủ web phổ biến là gì?",
+                "Data lake là gì?",
+                "Còn kho dữ liệu thì sao?",
+                "Sự khác biệt giữa chúng là gì?",
+                "Máy chủ là gì?",
+                "Có bao nhiêu loại máy chủ",
+                "Loại nào có thể phát triển nhanh hơn?",
+                "SSH là gì?"
+            ]
+        },
+        {
+            "id": "dialog-088",
+            "queries": [
+                "Tinea corporis là gì?",
+                "Các yếu tố ảnh hưởng đến sự khởi phát của nó.",
+                "Triệu chứng của nó.",
+                "Làm cách nào để chẩn đoán?",
+                "Làm cách nào để điều trị?",
+                "Tóm lại.",
+                "Tóm tắt thêm một chút.",
+                "Hãy cụ thể hơn.",
+                "Điều gì được đề cập ở trên?",
+                "Câu hỏi đầu tiên là gì?"
+            ]
+        },
+        {
+            "id": "dialog-089",
+            "queries": [
+                "Bạn có biết cà chua không?",
+                "Còn trứng thì sao?",
+                "Chúng có thể nấu món gì cùng nhau?",
+                "Vậy hãy chỉ cho tôi cách làm món trứng tráng cà chua và những gì cần thiết.",
+                "Có cần lưu ý gì không"
+            ]
+        },
+        {
+            "id": "dialog-090",
+            "queries": [
+                "Bạn có nghĩ Pokemon Go thú vị không?",
+                "Bạn nghĩ nó có ưu điểm gì so với các trò chơi khác?",
+                "Pokemon yêu thích của bạn là gì?",
+                "Bạn có mẹo nào muốn chia sẻ không?",
+                "Có vô số pokemon để bạn lựa chọn không?",
+                "Bạn có biết Karik không/",
+                "Anh ấy có phải là ca sĩ không?" ,
+                "Những bài hát của anh ấy là gì?"
+            ]
+        },
+        {
+            "id": "dialog-091",
+            "queries": [
+                "Virus Corona có nguy hiểm không",
+                "Có loại thuốc tương ứng nào có thể chữa khỏi hoàn toàn không?",
+                "Có những loại thuốc nào để làm giảm các dạng nhẹ của virus Corona mới?",
+                "Làm thế nào để phòng ngừa nó trong cuộc sống hàng ngày?",
+                "Những triệu chứng nào sẽ xuất hiện khi nhiễm virus Corona mới?"
+            ]
+        },
+        {
+            "id": "dialog-092",
+            "queries": [
+                "Xin chào! Mình rất quan tâm đến công nghệ máy tính, bạn có thể chia sẻ cho mình được không?",
+                "Tôi muốn biết trí tuệ nhân tạo hoạt động như thế nào",
+                "Triển vọng phát triển của nó là gì?",
+                "Nó sẽ thay thế công việc của con người chứ?",
+                "Nó có ứng dụng gì trong giáo dục?",
+                "Nó có mang lại sự bất bình đẳng cho xã hội không?",
+                "Liệu nó có ý thức và cảm xúc tự chủ không?",
+                "Ứng dụng thực tế là gì?",
+                "Việc phát triển có cần sự giám sát về mặt pháp lý không?",
+                "Câu hỏi thứ ba tôi hỏi là gì?"
+            ]
+        },
+        {
+            "id": "dialog-093",
+            "queries": [
+                "Bạn có biết bài hát \"Xe đạp\" không?",
+                "Ai đã hát bài đó?",
+                "Giới thiệu về nhóm nhạc",
+                "Giới thiệu các bài hát khác của nhóm",
+                "Còn nữa ca sĩ thì sao",
+                "Cô ấy có scandal gì không",
+                "Bài hát nào của nữ ca sĩ được yêu thích nhất",
+                "Bạn nghĩ gì về bài hát này?",
+                "Bạn có biết game show nào mà cô ấy tham gia không"
+            ]
+        },
+        {
+            "id": "dialog-094",
+            "queries": [
+                "Tác giả cuốn sách “Cha giàu cha nghèo” là ai?",
+                "Cuốn sách này có phải là tiểu thuyết không?",
+                "Bạn đánh giá tác giả của cuốn sách này như thế nào?",
+                "Giới thiệu ngắn gọn về nội dung của cuốn sách này.",
+                "Đánh giá cuốn sách này."
+            ]
+        },
+        {
+            "id": "dialog-095",
+            "queries": [
+                "Gần đây có trò chơi nào hay không?",
+                "Thật sao? Tôi cũng muốn thử nó. Bạn nghĩ cách tốt nhất để chơi nó là gì",
+                "Có chiến thuật nào có thể cải thiện tỷ lệ chiến thắng không?",
+                "Được rồi, tôi sẽ thử. Có chiến thuật nào khác không?",
+                "Có lời khuyên nào khác không?",
+                "Bạn nghĩ gì về vai trò của support trong các game MOBA",
+                "Bạn có đề xuất game MOBA nào không?",
+                "Nghe có vẻ hay đấy, tôi sẽ thử.",
+                "Game MOBA này có giải thưởng nào lớn không",
+                "Cần có những kỹ năng cơ bản nào để chơi Dota 2"
+            ]
+        },
+        {
+            "id": "dialog-096",
+            "queries": [
+                "Entropy là gì?",
+                "Lý thuyết entropy có ứng dụng gì trong cuộc sống và công việc?",
+                "Giới thiệu chi tiết.",
+                "Ngoài những ứng dụng này còn có ứng dụng nào khác không?",
+                "Vật liệu có entropy cao là gì?",
+                "Nó chủ yếu bao gồm những vật liệu gì?",
+                "Đặc điểm của hợp kim có entropy cao là gì?",
+                "Gần đây, một phương pháp mới để tổng hợp các tinh thể đơn perovskite halogenua có entropy cao đã xuất hiện. Ai đã phát hiện ra nó?",
+                "Ưu điểm là gì?"
+            ]
+        },
+        {
+            "id": "dialog-097",
+            "queries": [
+                "Chi phí để cải tạo một ngôi nhà là bao nhiêu?",
+                "Chúng ta nên chú ý điều gì khi lựa chọn vật liệu?",
+                "Chúng ta nên chú ý điều gì trong thiết kế?",
+                "Trong quá trình thi công chúng ta cần chú ý điều gì?",
+                "Trong quá trình nghiệm thu chúng ta cần chú ý điều gì?",
+                "Làm cách nào để chọn kiểu dáng?",
+                "Làm cách nào để kết hợp màu sắc?",
+                "Không gian nên được bố trí như thế nào?",
+                "Làm thế nào để chọn đồ nội thất?",
+                "Câu hỏi đầu tiên là gì?"
+            ]
+        },
+        {
+            "id": "dialog-098",
+            "queries": [
+                "Hãy nói về lịch sử phát triển của robot.",
+                "Robot sẽ thay thế con người?",
+                "Ứng dụng của robot là gì?",
+                "Hãy kể cho tôi nghe về ứng dụng đầu tiên",
+                "Sẽ mất bao lâu để robot có thể thay thế người thường?",
+                "Robot có cảm xúc không?",
+                "Bạn thấy robot Tesla như thế nào?",
+                "Hãy cho tôi biết về ứng dụng thứ hai của câu hỏi thứ ba mà bạn đã trả lời.",
+                "Bạn nghĩ gì về việc robot được sử dụng trong quân đội?",
+                "Robot sẽ nổi dậy chống lại con người?",
+                "Hãy kể cho tôi nghe về ứng dụng cuối cùng của câu hỏi thứ ba mà bạn đã trả lời."
+            ]
+        },
+        {
+            "id": "dialog-099",
+            "queries": [
+                "Bạn có biết Vạn Lý Trường Thành không?",
+                "Bạn có biết tại sao nó lại nổi tiếng không?",
+                "Bạn có thể nói chi tiết về chức năng phòng thủ của nó được không?",
+                "Bạn nói nó có lịch sử lâu đời. Nó được xây dựng khi nào?",
+                "Bạn có thể cho chúng tôi biết thêm về quy mô xây dựng của nó không?",
+                "Ngoài Vạn Lý Trường Thành, ở Trung Quốc còn có những điểm du lịch nổi tiếng nào khác?",
+                "Tử Cấm Thành là gì? Nó lớn đến mức nào?",
+                "Những điểm hấp dẫn nào khác liên quan đến các hoàng đế Trung Hoa cổ đại?",
+                "Tôi đã nghe nói về Chiến binh đất nung và Ngựa của Tần Thủy Hoàng, tôi nghe nói đó là lăng mộ của Tần Thủy Hoàng?",
+                "Những ngọn núi hoặc danh lam thắng cảnh thiên nhiên nào khác ở Trung Quốc đáng ghé thăm?"
+            ]
+        },
+        {
+            "id": "dialog-100",
+            "queries": [
+                "Các mảng kinh doanh của Tiki là gì?",
+                "Tại sao người ta nói rằng các yếu tố cơ bản của tiki hiện giờ không quá tốt",
+                "Ba trụ cột của Tiki là gì?",
+                "ZaloPay thực sự đang có thị phần khá tốt phải không?",
+                "Nó khác gì với Momo",
+                "Tại sao VNG vẫn muốn tự mình phát triển game",
+                "Được rồi, chúng ta hãy quay lại và nói về những điều cơ bản, bạn nghĩ áp lực cạnh tranh hiện tại chủ yếu của VNG đến từ những công ty nào?"
+            ]
+        },
+        {
+            "id": "dialog-101",
+            "queries": [
+                "Sắp thi đại học rồi, hồi hộp quá",
+                "Có quá nhiều thứ phải ôn tập, chẳng hiểu gì cả",
+                "Hôm nay là cuối tuần, muốn thư giãn và đến rạp xem phim, bạn có thể giới thiệu cho tôi một bộ được không",
+                "Mặc dù hiện tại tôi đang phải chịu rất nhiều áp lực nhưng tôi vẫn cảm thấy mình cần thư giãn và kết hợp công việc và nghỉ ngơi",
+                "Ai là ngôi sao của bộ phim này?",
+                "Cốt truyện thế nào?",
+                "Không tệ , Mình khá hứng thú",
+                "Xem phim xong là phải ôn lại. Có nhiều môn quá, giúp mình sắp xếp lịch ôn",
+                "Mình kém môn toán nên cần dành nhiều thời gian hơn. sửa lại lịch nhé"
+            ]
+        },
+        {
+            "id": "dialog-102",
+            "queries": [
+                "Có bao nhiêu loại xe đẩy trẻ em, các loại xe đẩy này có gì khác nhau?",
+                "Loại nào phù hợp cho bé 7 tháng tuổi?",
+                "Tôi đột nhiên cảm thấy hơi đói, hãy tìm cho tôi một nhà hàng trung quốc ở quận 7 ngon",
+                "Gần trung tâm thương mại",
+                "Chiếc xe đẩy nào tốt nhất? Ngày mai tôi dắt con đi chơi nên cần mua gấp."
+            ]
+        },
+        {
+            "id": "dialog-103",
+            "queries": [
+                "Hãy viết bài thơ bắt đầu bằng cụm \"mùa xuân đã tới trên cánh đồng\"",
+                "Mã vùng của hà nội là gì?",
+                "Cần lưu ý những điều gì khi thả diều?",
+                "Tiêu chí đánh giá cho việc học hiệu quả hay không?",
+                "Bạn có thể viết lại bài thơ vừa rồi được không? Yêu cầu vẫn như cũ."
+            ]
+        },
+        {
+            "id": "dialog-104",
+            "queries": [
+                "Làm thế nào để đánh giá sự trở lại của COVID-19?",
+                "Đề xuất ít phim giải trí đi",
+                "Mất bao lâu để hồi phục sau khi chẩn đoán?"
+            ]
+        },
+        {
+            "id": "dialog-105",
+            "queries": [
+                "Tôi rất thích bún ốc, nhưng nhiều loại bún ốc quá, bún ốc nào ngon nhất",
+                "Nguyên liệu của nó là gì",
+                "Phố cổ Hội An ở đâu, tôi cần vé vào đó không?",
+                "Có nên dành cả ngày ở đó không",
+                "Còn có điểm hấp dẫn nào nữa?",
+                "Cách nấu món bún ốc là gì, tôi muốn tự nấu ở nhà",
+                "Ngoài bún ốc và bún ngan, hà nội còn bún gì không?"
+            ]
+        },
+        {
+            "id": "dialog-106",
+            "queries": [
+                "Tại sao bây giờ ít người chơi Dota 2",
+                "Giải Ngoại hạng anh bắt đầu khi nào?",
+                "Đội nào đã vô địch Ngoại hạng anh năm 2020",
+                "Tôi có thể học cách chơi dota 2 giỏi hơn ở đâu?"
+            ]
+        },
+        {
+            "id": "dialog-107",
+            "queries": [
+                "Con tôi năm nay 5 tuổi, đang học mẫu giáo, tôi cảm thấy nếu ở với trẻ mẫu giáo, nếu có người bị cảm, ho sẽ rất dễ lây bệnh, phải không?",
+                "Con tôi hôm qua bị nhiễm bệnh. Tôi nên dùng thuốc gì?",
+                "Nếu bị cảm và ho thì nên mua thuốc gì?",
+                "Bạn có muốn đến bệnh viện không?",
+                "Được rồi, chiều nay tôi sẽ dành thời gian đưa bọn trẻ đi khám.",
+                "Tôi phải mua một số đồ tạp hóa vào buổi sáng.",
+                "Trong trường hợp này, trẻ không nên ăn những thực phẩm nào, có thể ăn pizza, thịt xông khói, chuối, v.v. không?",
+                "Con tôi rất thích ăn cay, tôi có thể mua một ít cánh gà cay được không?",
+                "Cảm ơn lời đề nghị của bạn.",
+                "Chiều tôi định đưa cô ấy đi bệnh viện, nên đưa vào khoa nào?"
+            ]
+        },
+        {
+            "id": "dialog-108",
+            "queries": [
+                "Giới thiệu 3 địa điểm du lịch nước ngoài ổn",
+                "Giới thiệu về bảo tàng Louvre.",
+                "Tôi muốn xem một trận bóng đá. Cầu thủ nổi tiếng ở Pháp là gì?",
+                "Mbappe đến từ Pháp phải không?",
+                "Thời tiết ở Pháp thế nào?",
+                "Những danh lam thắng cảnh vừa kể có những bức tranh nổi tiếng nào?"
+            ]
+        },
+        {
+            "id": "dialog-109",
+            "queries": [
+                "Tôi muốn đi du lịch gần Hồ Chí Minh",
+                "Tôi nên đi đâu?",
+                "Hãy nói về những thứ thú vị ở địa điểm thứ 2",
+                "Xe BMW có tốt không?",
+                "So với Volvo cái nào tốt hơn"
+            ]
+        },
+        {
+            "id": "dialog-110",
+            "queries": [
+                "Giới thiệu cho tôi một số bài hát của Hà Anh Tuấn",
+                "Sao anh ấy hát nghe cuốn thế?",
+                "Xuân Thì có phải bài hát của anh ấy không",
+                "Thế bài hát Đôi Bờ ai hát nhỉ",
+                "Ồ, tôi thấy bài hát này cũng hay, tôi cứ tưởng là Hà Anh Tuấn hát",
+                "Hà Anh Tuấn có hát bài Tháng tư là lời nói dối của anh không",
+                "Anh ấy có hát \"Có chàng trai viết lên cây' không"
+            ]
+        },
+        {
+            "id": "dialog-111",
+            "queries": [
+                "Hôm nay là ngày gì?",
+                "Bạn có biết Thành Long không?",
+                "Vậy thì bạn biết nhiều về anh ấy hơn tôi.",
+                "Anh ấy có phim gì?",
+                "Anh ấy có ca hát không",
+                "Hãy giới thiệu về phim Đội bóng thiếu lâm",
+                "Bộ phim này nói về cái gì",
+                "Châu tinh trì có đóng không",
+                "Có thể gọi anh ấy là vua của hồng kông không",
+                "Có scandal nào của Châu tinh trì với Thành long không",
+                "Kể các phim hay của anh ấy"
+            ]
+        },
+        {
+            "id": "dialog-112",
+            "queries": [
+                "Bạn có biết Kiều Minh Tuấn không?",
+                "Anh ấy đã đóng những bộ phim nào?",
+                "Anh ấy đóng phim lần đầu vào năm nào?",
+                "Giới thiệu về phim \"hunger game\"",
+                "Ai là diễn viên chính",
+                "Diễn viên chính ấy còn phim nào nữa",
+                "Phim nào hay nhất?"
+            ]
+        },
+        {
+            "id": "dialog-113",
+            "queries": [
+                "Tôi yêu trí tuệ nhân tạo.",
+                "Kể tên một vài phim nói về trí tuệ nhân tạo",
+                "Bộ phim đầu tiên được phát hành vào năm nào?",
+                "Bạn có thể giới thiệu chi tiết cho tôi về cốt truyện được không?",
+                "Tôi thấy nó tốt. Chẳng trách có nhiều bạn bè nói thế",
+                "Bộ phim này dài bao nhiêu?",
+                "Các diễn viên đóng vai chính là ai?",
+                "Nó rất hay, nhất định phải xem thử.",
+                "Phim này dùng ngôn ngữ gì",
+                "Tiếng Anh của tôi không tốt lắm nên tôi lo mình sẽ không hiểu.",
+                "Xem ở đâu được",
+                "Được rồi, cảm ơn bạn."
+            ]
+        },
+        {
+            "id": "dialog-114",
+            "queries": [
+                "Mình chơi trò chơi nhé, mình nói \"một, hai, ba\" thì bạn phải trả lời là \"người gỗ\", khi mình nói thông tin khác thì bạn trả lời bình thường",
+                "1+1=?",
+                "1+2=?",
+                "1+3=?",
+                "1+4=?",
+                "1+5=?",
+                "1+6=?",
+                "1+7=?",
+                "Một, hai, ba."
+            ]
+        },
+        {
+            "id": "dialog-115",
+            "queries": [
+                "Tôi thích xe sản xuất trong nước, xe nào ổn ta",
+                "Những ưu điểm và nhược điểm của xe điện và xe chạy bằng nhiên liệu là gì?",
+                "Xe chạy xăng không phù hợp với tôi, tôi thích xe điện, còn có hãng nào nữa?",
+                "Các tính năng của Tesla Model X là gì?",
+                "So sánh nó với Vinfast VFe 34 đi",
+                "Cái nào đắt hơn?",
+                "So sánh nó với cả xe điện của KIA",
+                "Những chiếc SUV chạy bằng nhiên liệu là gì?",
+                "Dựa vào sở thích của tôi xin giới thiệu cho tôi một vài chiếc xe."
+            ]
+        },
+        {
+            "id": "dialog-117",
+            "queries": [
+                "Giúp tôi giới thiệu một số cuốn sách về kinh tế",
+                "Chỉ giới thiệu tựa đề và tác giả, bỏ phần giới thiệu và thêm ngày xuất bản",
+                "Bạn có thể đưa ra sách \"Trên đỉnh phố wall\" vào đầu danh sách được không? Tôi thích cuốn sách này hơn.",
+                "Kinh tế học có thể có tác động gì đến quan điểm của con người về cuộc sống?"
+            ]
+        },
+        {
+            "id": "dialog-118",
+            "queries": [
+                "Viết nhật ký với nội dung: Hôm nay là ngày tết thiếu nhi, bố mẹ đưa em đến Disneyland mà em yêu thích và chơi rất nhiều trò chơi. Họ còn đưa tôi đi ăn KFC vào buổi chiều. Sau khi trở về nhà, để bày tỏ lòng biết ơn với bố mẹ, tôi về nhà và nấu vài món ăn cho bố mẹ vào buổi tối, tôi đã có một ngày thật trọn vẹn và hạnh phúc.",
+                "Nội dung nhật ký chưa đủ sinh động.",
+                "Số lượng từ quá ít, yêu cầu của giáo viên là 800 từ.",
+                "Bạn có thể thêm một số chi tiết nhỏ về sự tương tác với bố mẹ tôi để phản ánh tình yêu tỉ mỉ của họ dành cho tôi."
+            ]
+        },
+        {
+            "id": "dialog-119",
+            "queries": [
+                "Từ đoạn văn sau, hãy tạo ra 5 câu hỏi:\"Đã hơn hai năm kể từ lần cuối tôi gặp lại bố, và điều cuối cùng tôi không thể quên là tấm lưng của ông. Mùa đông năm đó, bà nội qua đời, công việc của cha tôi được giao lại, đó là một ngày mà những điều xui xẻo không bao giờ ập đến, tôi từ Bắc Kinh đến Từ Châu, định về nhà dự đám tang với bố. Khi tôi đến Từ Châu để gặp cha, tôi nhìn thấy trong sân bừa bộn, lại nghĩ đến bà nội, không khỏi rơi nước mắt. Bố tôi nói: \"Chuyện đã xảy ra như vậy nên không cần phải buồn. May mà vấn đề không có hồi kết!\"",
+                "Câu hỏi 3 đổi thành câu hỏi tóm tắt",
+                "Đổi câu hỏi 2 thành câu hỏi khó hơn một chút",
+                "Thêm một câu hỏi khác về bắt nhận xét đoạn này",
+                "Tóm tắt những điều chỉnh ở trên đối với câu hỏi và xuất lại hoàn toàn"
+            ]
+        },
+        {
+            "id": "dialog-120",
+            "queries": [
+                "Vui lòng tạo một kế hoạch tập thể dục cho người mới tập thể dục.",
+                "Kế hoạch quá chung chung, có thể chi tiết hơn được không?",
+                "Phải xây dựng kế hoạch tập luyện chi tiết theo tiêu chuẩn chu kỳ tập luyện ba tháng",
+                "Viết thêm những điều cần chú ý trong quá trình luyện tập, chẳng hạn như ăn gì."
+            ]
+        },
+        {
+            "id": "dialog-121",
+            "queries": [
+                "Tạo một kế hoạch du lịch từ Thanh Hóa tới Huế",
+                "Tôi không thích đi tàu, muốn đi ô tô",
+                "Tôi có thể chơi thêm một ngày nữa gần ở đó, hãy liệt kê 1 vài chỗ chơi"
+            ]
+        },
+        {
+            "id": "dialog-122",
+            "queries": [
+                "Ngày mai tôi sắp phỏng vấn vị trí chuyên viên hành chính, bạn vui lòng viết bài giới thiệu bản thân cho tôi nhé.",
+                "Tôi không phải chuyên ngành hành chính, là chuyên ngành khác nhưng tôi đã có 1 năm kinh nghiệm làm việc liên quan, vui lòng xem lại.",
+                "Bạn có thể sử dụng ngôn ngữ tự tin hơn không?",
+                "Làm nổi bật điểm mạnh của tôi về kỹ năng giao tiếp và phối hợp."
+            ]
+        },
+        {
+            "id": "dialog-123",
+            "queries": [
+                "Con gái tôi mới 3 tháng tuổi, nên ăn gì?",
+                "Có loại sữa bột nào phù hợp với bé gái ở độ tuổi này?",
+                "Không giới thiệu hàng ngoại, chỉ giới thiệu hàng nội địa",
+                "Xin lỗi, con gái tôi 3 tuổi, loại sữa bột nào tốt cho bé?",
+                "Bạn có thể giới thiệu một số sản phẩm nội địa chất lượng tốt được không?"
+            ]
+        },
+        {
+            "id": "dialog-124",
+            "queries": [
+                "Tôi làm việc bán thời gian ở Ba Đình, gần đó có món nào ngon không?",
+                "Tôi không ăn được đồ cay, vui lòng đổi món khác.",
+                "Tôi dự định đi công tác ở Vinh trong một vài tháng tới, ở đấy có đặc sản gì?",
+                "À, tôi thích hương vị đậm đà nên bạn có thể thêm một chút hương vị mạnh hơn vào bản gốc.",
+                "Tuyệt, tôi thích điều này."
+            ]
+        },
+        {
+            "id": "dialog-125",
+            "queries": [
+                "Sự khác biệt giữa SUV và MPV là gì?",
+                "Sự khác biệt giữa chúng và ô tô là gì?",
+                "Tôi muốn đi du lịch đến Hòa Bình. Bạn đề xuất địa điểm nào?"
+            ]
+        },
+        {
+            "id": "dialog-126",
+            "queries": [
+                "Lật Mặt phần mấy có sự tham gia của Trường Giang",
+                "Nhân vật nam chính là ai?",
+                "Phim được phát hành vào năm nào?"
+            ]
+        },
+        {
+            "id": "dialog-127",
+            "queries": [
+                "Bạn biết về Luffy không",
+                "Anh ấy có gì đặc biệt?",
+                "Những chiêu thức hay dùng của anh ấy?",
+                "Anh ta có phải là nhân vật chính không"
+            ]
+        },
+        {
+            "id": "dialog-129",
+            "queries": [
+                "Vợ tôi đang mang thai.",
+                "Tôi nên chú ý điều gì?",
+                "Gì nữa?",
+                "Tôi nên mua những mặt hàng thiết yếu nào?",
+                "Có quá nhiều, cái nào quan trọng nhất?"
+            ]
+        },
+        {
+            "id": "dialog-130",
+            "queries": [
+                "Dũng và Phúc mang cùng số tiền như nhau để đi mua bút chì. Dũng có 11.000 đồng, mỗi cây bút chì giá 5.000 đồng, vậy 2 bạn mua được bao nhiêu cây bút?",
+                "Cường định mua 2 cây bút chì, nhưng không có đủ tiền nên chỉ mua 1 cây bút chì. Anh ấy lúc đầu có 5.000 đồng và vay Phúc thêm 2.000 đồng để mua. Tìm giá của mỗi cây bút chì mà Cường đã mua?."
+            ]
+        },
+        {
+            "id": "dialog-131",
+            "queries": [
+                "Những quốc gia nào hùng mạnh nhất trong lịch sử?",
+                "Đế chế nào nói là mặt trời không bao giờ lặn trên đất của họ",
+                "Tại sao đất nước này được gọi như vậy?",
+                "Churchill có đến từ đất nước này không?",
+                "Những việc làm nổi tiếng của ông ta?",
+                "Có thật không?"
+            ]
+        },
+        {
+            "id": "dialog-132",
+            "queries": [
+                "Gợi ý các trò chơi dân gian cho bé",
+                "Trò thứ hai chơi kiểu gì"
+            ]
+        },
+        {
+            "id": "dialog-133",
+            "queries": [
+                "Liệu những nơi du khách ghé thăm mà văn hoá của họ khác với nơi du lịch thì có ảnh hưởng đến cuộc sống của người dân địa phương không?",
+                "Làm cách nào để xoa dịu những mâu thuẫn giữa họ?",
+                "Tôi nghĩ vấn đề này có thể được giải quyết bằng cách thúc đẩy trao đổi văn hóa và tăng cường hiểu biết lẫn nhau giữa mọi người. Bạn nghĩ sao?"
+            ]
+        },
+        {
+            "id": "dialog-134",
+            "queries": [
+                "Phía trước có đèn đỏ và học sinh tiểu học đang băng qua vạch chỉ đường",
+                "Tôi có nên dừng xe lại không?", 
+                "Tại sao?", 
+                "Tôi có thể bấm còi được không?", 
+                "Học sinh tiểu học đang làm gì?"
+            ]
+        },
+        {
+            "id": "dialog-135",
+            "queries": [
+                "Tại sao bò lại không nhai kĩ nhỉ?",
+                "Tại sao chúng được coi là vật linh thiêng ở Ấn Độ?",
+                "Thế họ có ăn bò không?"
+            ]
+        },
+        {
+            "id": "dialog-137",
+            "queries": [
+                "Tôi thích leo núi.",
+                "Bạn dựa nhiều vào sức mạnh phần trên cơ thể hay sức mạnh phần dưới cơ thể?",
+                "Làm thế nào để đào tạo một cách có mục tiêu?",
+                "Những nơi nào dễ bị thương nhất?",
+                "Làm thế nào để phục hồi chức năng năng nhất?"
+            ]
+        },
+        {
+            "id": "dialog-138",
+            "queries": [
+                "Tôi muốn mua bảo hiểm cho bố mẹ tôi.",
+                "Họ đã lớn tuổi rồi, mua bảo hiểm bệnh hiểm nghèo thì sao?",
+                "Còn bảo hiểm nhân thọ là gì"
+            ]
+        },
+        {
+            "id": "dialog-139",
+            "queries": [
+                "Viết 2 câu đùa.", 
+                "Thêm một cái.", 
+                "Viết một cái khác tương tự.",
+                "Bạn có thể kết hợp những thứ này thành một được không?"
+            ]
+        },
+        {
+            "id": "dialog-140",
+            "queries": [
+                "Chúa tể những chiếc nhẫn có mấy tập",
+                "Nó được dựa trên tiểu thuyết gì vậy"
+            ]
+        },
+        {
+            "id": "dialog-141",
+            "queries": [
+                "Có những công ty thương mại điện tử nào đang hoạt động ở việt nam",
+                "Có công ty nào của việt nam không",
+                "Tiki được bạn xếp hạng ở đâu?"
+            ]
+        },
+        {
+            "id": "dialog-143",
+            "queries": [
+                "Con tôi năm nay gần 6 tuổi, trước hết hãy đưa ra một số câu hỏi để tìm hiểu sở thích của con.",
+                "Xin vui lòng hỏi mỗi lần một câu hỏi.",
+                "Vậy từ những câu trả lời của tôi, hãy gợi ý cách phát triển tư duy cho con được không",
+                "Trẻ em sẵn sàng tham gia các hoạt động hát, nói, chế tạo robot ở trường hơn và sẵn sàng học hỏi những điều mới, nhưng đôi khi chúng đánh nhau với các bạn cùng lớp và bị giáo viên chỉ trích.",
+                "Bạn có gợi ý gì để cải thiện không"
+            ]
+        },
+        {
+            "id": "dialog-144",
+            "queries": [
+                "Bạn có thể giúp tôi phân tích cách giải quyết tình huống này không?",
+                "Những gì bạn gái tôi nói khiến tôi cảm thấy không biết phải giải quyết thế nào",
+                "Ai quan trọng hơn, cô ấy hay mẹ tôi?",
+                "Tôi nên nói gì với cô ấy?"
+            ]
+        },
+        {
+            "id": "dialog-145",
+            "queries": [
+                "Hãy nói về các chủ đề quân sự",
+                "Tôi không biết nên nói về chủ đề nào trước tiên giữa quan hệ Việt Nam - Trung Quốc, hay Việt Nam - Mỹ",
+                "Bạn nghĩ sao về quan hệ Việt Nam - Trung Quốc",
+                "Về Chiến tranh Nga - Ukraine có liên quan gì tới Việt Nam không?"
+            ]
+        },
+        {
+            "id": "dialog-146",
+            "queries": [
+                "Huấn luyện viên trưởng hiện tại của Manchester City là ai",
+                "Manchester City đã tham gia những trận đấu nào trong mùa giải này?",
+                "Manchester City đã vô địch Champions League chưa?",
+                "Liệu Guardiola có thể vô địch Champions League mùa này không?",
+                "Trước đây Guardiola đã vô địch Champions League ở câu lạc bộ nào?",
+                "Ngôi sao hiện tại của Câu lạc bộ Manchester City là ai?",
+                "Anh ấy đã vô địch Champions League chưa?",
+                "Nhân tiện, trước đó tôi quên hỏi, Guardiola và Messi đã từng làm việc cùng nhau chưa?"
+            ]
+        },
+        {
+            "id": "dialog-147",
+            "queries": [
+                "Tôi thường xuyên gặp ác mộng, tôi muốn tìm ra nguyên nhân và giải quyết triệt để vấn đề này. Bạn có gợi ý gì?",
+                "Những gợi ý đưa ra không cụ thể. Vui lòng đưa ra một số gợi ý cụ thể hơn dựa trên một số thay đổi đã xảy ra với tôi.",
+                "Hãy chi tiết hơn với gợi ý thứ hai",
+                "Tôi trượt kỳ thi tuyển sinh đại học và bố mẹ tôi ly hôn."
+            ]
+        },
+        {
+            "id": "dialog-148",
+            "queries": [
+                "Tôi muốn đọc một số cuốn sách tâm lý.",
+                "Đặc biệt nói về tâm lý trẻ em, để tạo điều kiện giao tiếp với trẻ tốt hơn, tôi đọc sách nào phù hợp?",
+                "Gần đây con tôi không vâng lời, có lẽ cách tôi giao tiếp với nó có vấn đề gì đó.",
+                "Cũng cho tôi một số lời khuyên khi giao tiếp với trẻ em."
+            ]
+        },
+        {
+            "id": "dialog-149",
+            "queries": [
+                "Tôi muốn mua một chiếc xe hơi.",
+                "Thế thuê xe để tự lái có hơn không?",
+                "Tôi khá giàu nên cái nào ok hơn",
+                "Xe nào phù hợp khi tôi muốn rộng rãi và đi nhiều với gia đình, an toàn là hàng đầu"
+            ]
+        },
+        {
+            "id": "dialog-150",
+            "queries": [
+                "Bộ phim Toy Story thực sự hay, bạn nghĩ sao?",
+                "Nó có bài học gì giúp cho bé nhà tôi không",
+                "Có một triết lý rất đáng học hỏi phải không"
+            ]
+        },
+        {
+            "id": "dialog-151",
+            "queries": [
+                "Gần đây mình xem rất nhiều video đi biển và muốn trải nghiệm vào cuối tuần này. Vui lòng giúp tôi lên kế hoạch",
+                "Xuất phát từ Hà Nội, vị trí tốt nhất là gần đó",
+                "Tôi không thể tự lái xe nên chắc bạn có biết tour nào không",
+                "Tôi nên chuẩn bị những gì trước khi đi",
+                "Dùng 2 ngày cuối tuần đủ tham quan hết không"
+            ]
+        },
+        {
+            "id": "dialog-152",
+            "queries": [
+                "Trí tuệ nhân tạo hiện nay bao gồm những công nghệ nào?",
+                "Định nghĩa của học máy là gì? Việc học được thực hiện như thế nào?",
+                "Vậy bạn đang không ngừng học tập và rèn luyện mỗi ngày?",
+                "Bạn có nghĩ trí tuệ nhân tạo có thể thay thế con người trong tương lai không?",
+                "Bạn có chắc không?",
+                "Bạn đã phát triển tốt nhất khía cạnh nào của công nghệ vừa đề cập và những thiếu sót hiện tại là gì?"
+            ]
+        },
+        {
+            "id": "dialog-153",
+            "queries": [
+                "Cloud as a service là gì",
+                "Ứng dụng thế nào",
+                "Làm cách nào để chuyển các ứng dụng truyền thống qua loại này",
+                "Chi phí để chuyển là bao nhiêu?"
+            ]
+        },
+        {
+            "id": "dialog-154",
+            "queries": [
+                "Công việc kiểm thử phần mềm của chúng ta có bị ChatGPT thay thế không?",
+                "Làm cách nào để tránh tình trạng này?",
+                "Xin hãy cho tôi một số gợi ý công việc nhé."
+            ]
+        },
+        {
+            "id": "dialog-155",
+            "queries": [
+                "Tôi cần cài đặt một phần mềm mới trên máy tính của mình nhưng tôi không biết làm cách nào.",
+                "Tôi biết, tôi muốn cài đặt Adobe Photoshop CC 2021",
+                "Cài đặt phần mềm này có tốn phí không?",
+                "Bạn có đề xuất nào về phần mềm có chức năng tương tự không? Sự khác biệt giữa chúng là gì"
+            ]
+        },
+        {
+            "id": "dialog-156",
+            "queries": [
+                "Mặt Trời to hơn Trái Đất bao nhiêu lần",
+                "Trái Đất cách Mặt Trời bao nhiêu năm ánh sáng?",
+                "Có bao nhiêu hành tinh trong Hệ mặt trời?",
+                "Cái nào gần Trái Đất nhất và cái nào xa nhất?"
+            ]
+        },
+        {
+            "id": "dialog-157",
+            "queries": [
+                "Một trận động đất là gì?",
+                "Động đất được phân loại như thế nào?",
+                "Vậy chúng ta nên làm gì khi gặp động đất?",
+                "Có phải nguyên lý giống như phun trào núi lửa không?"
+            ]
+        },
+        {
+            "id": "dialog-158",
+            "queries": [
+                "Ai đã phát minh ra nghề làm giấy?",
+                "Nguyên tắc của nó là gì?",
+                "Nó có đóng góp gì cho chúng ta?",
+                "Những phát minh nào khác có ảnh hưởng như phát minh này?"
+            ]
+        },
+        {
+            "id": "dialog-159",
+            "queries": [
+                "Tại sao phòng luôn không sạch sẽ?",
+                "Bạn có gợi ý hoặc phương pháp nào hay không?"
+            ]
+        },
+        {
+            "id": "dialog-160",
+            "queries": [
+                "Bạn có biết công dụng của hạt chia không?",
+                "Khi ăn cần chú ý gì",
+                "Có loại thức ăn nào có tác dụng tương tự không?",
+                "Bạn có nghĩ Nam y tin cậy được không?",
+                "Làm thế nào nó có thể so sánh với y học phương Tây?"
+            ]
+        },
+        {
+            "id": "dialog-161",
+            "queries": [
+                "Bạn có biết năng lượng mặt trời là gì không?",
+                "Các tấm pin mặt trời tạo ra điện như thế nào?",
+                "Máy nước nóng năng lượng mặt trời hoạt động như thế nào?"
+            ]
+        },
+        {
+            "id": "dialog-162",
+            "queries": [
+                "Nhà Trần được thành lập vào năm nào?",
+                "Vị hoàng đế đầu tiên là ai?",
+                "Hãy đưa ra đánh giá khách quan về ông ấy",
+                "Bạn nghĩ gì về các cải cách của ông ấy",
+                "Trong triều đại này còn có những nhân vật lịch sử nổi tiếng nào khác không?"
+            ]
+        },
+        {
+            "id": "dialog-163",
+            "queries": [
+                "Ba quốc gia đứng đầu thế giới về diện tích đất liền là?",
+                "Thủ đô của Trung Quốc là gì?"
+            ]
+        },
+        {
+            "id": "dialog-164",
+            "queries": [
+                "Tại sao chúng ta nhìn thấy tia chớp trước rồi mới nghe thấy tiếng sấm?",
+                "Lý do cụ thể của hiện tượng này là gì?"
+            ]
+        },
+        {
+            "id": "dialog-165",
+            "queries": [
+                "Làm cách nào để đảm bảo bạn không nói những điều vô nghĩa trong mỗi câu trả lời tôi hỏi?",
+                "Hãy chi tiết hơn."
+            ]
+        },
+        {
+            "id": "dialog-166",
+            "queries": [
+                "Sử dụng nước tẩy trang thế nào là đúng?",
+                "Nước tẩy trang có hại cho da không?",
+                "Nước tẩy trang và dầu tẩy trang khác nhau thế nào?",
+                "Dụng cụ tẩy trang có được mang lên máy bay không?"
+            ]
+        },
+        {
+            "id": "dialog-167",
+            "queries": [
+                "Hướng dẫn từng bước cách làm món trứng tráng cà chua",
+                "Đầu tiên nên mua nguyên liệu gì?",
+                "Bây giờ mình đã rửa sạch hết nguyên liệu rồi, bước đầu tiên mình nên làm gì?",
+                "Tiếp theo",
+                "Tiếp theo",
+                "Cần thêm gia vị gì?",
+                "Làm cách nào để biết liệu nó đã hoàn tất chưa?"
+            ]
+        },
+        {
+            "id": "dialog-168",
+            "queries": [
+                "Những yếu tố nào liên quan đến giá nhà?",
+                "Tại sao vị trí địa lý lại quan trọng?",
+                "Từ góc độ giá trị đầu tư, làm thế nào để đánh giá tác động của việc quy hoạch trong tương lai?",
+                "Bạn biết nhiều về giá nhà, bạn có lời khuyên nào về thời điểm mua nhà không?"
+            ]
+        },
+        {
+            "id": "dialog-169",
+            "queries": [
+                "Sự khác biệt giữa nhà ở xã hội và nhà ở thông thường là gì?",
+                "Mua cái nào dễ hơn",
+                "Nhà mình có con cần đi học thì mua chung cư hay thuê tốt hơn"
+            ]
+        },
+        {
+            "id": "dialog-170",
+            "queries": [
+                "Tôi đang có ý định mua một căn chung cư mới, nên mua tầng nào",
+                "Có những cách thiết kế bố cục nào cho căn nhà",
+                "Kích thước phòng như thế nào phù hợp cho gia đình có hai người lớn, một trẻ em và một người già",
+                "Cần lưu ý gì về hướng nhà không",
+                "Những vấn đề xảy ra với những ngôi nhà không hướng Bắc Nam là gì?",
+                "Tôi có thể chuyển đến ngôi nhà mới ngay sau khi cải tạo không?",
+                "Các gia đình bình thường làm cách nào để kiểm tra xem formaldehyde trong nhà của họ có đáp ứng tiêu chuẩn hay không?",
+                "Có hại gì nếu formaldehyde vượt quá tiêu chuẩn?",
+                "Ngoài những góc độ tôi vừa hỏi, khi mua nhà mới chúng ta cần chú ý những khía cạnh nào khác?"
+            ]
+        },
+        {
+            "id": "dialog-171",
+            "queries": [
+                "Đại học Công nghệ, đại học quốc gia hà nội ổn không",
+                "So với Đại học Giao thông vận tải thì chuyên ngành máy tính của ai tốt hơn?",
+                "Nó có lợi thế gì so với Đại học Giao thông vận tải?",
+                "Cơ sở chính của trường ở đâu?"
+            ]
+        },
+        {
+            "id": "dialog-172",
+            "queries": [
+                "Bạn có thể giải thích định luật 1 của Newton là gì không?",
+                "Tôi hiểu.",
+                "Vậy định luật thứ nhất của Newton được áp dụng như thế nào?", 
+                "Cảm ơn bạn rất nhiều."
+            ]
+        },
+        {
+            "id": "dialog-173",
+            "queries": [
+                "Xin chào, tôi muốn nộp hồ sơ để nhập học đại học",
+                "Tôi cần chuẩn bị những tài liệu gì trước khi nộp hồ sơ?",
+                "Tôi muốn biết cách giới thiệu bản thân?",
+                "Tôi muốn biết làm thế nào để chọn được ngành học phù hợp với mình?"
+            ]
+        },
+        {
+            "id": "dialog-174",
+            "queries": [
+                "Hãy khen ngợi bạn Phúc, học sinh có tiến bộ nhất trong học kỳ này.",
+                "Khen ngợi quá chủ quan.",
+                "Giọng điệu bình tĩnh hơn một chút",
+                "Thêm các mô tả chi tiết hơn và những phương pháp học tập nào đáng để các bạn khác trong lớp học hỏi. Chẳng hạn như lắng nghe cẩn thận trong lớp, xem trước trước giờ học và ôn tập sau giờ học, v.v."
+            ]
+        },
+        {
+            "id": "dialog-175",
+            "queries": [
+                "Tôi nên cải thiện điểm toán của mình như thế nào?",
+                "Tôi đã luyện liên tục nhưng điểm số vẫn không được cải thiện, tôi phải làm sao?",
+                "Làm thế nào có thể tìm được phương pháp học phù hợp với mình?",
+                "Thời gian của tôi có hạn và tôi muốn bỏ một trong ba môn tiếng anh, ngữ văn, sinh học, không muốn ôn. Bạn đề xuất môn nào?",
+                "Nếu tôi chỉ muốn trở thành một nhà văn, việc từ bỏ môn toán sẽ có tác động tiêu cực gì đối với tôi?"
+            ]
+        },
+        {
+            "id": "dialog-176",
+            "queries": [
+                "Để làm kế toán thuế có cần phải thi chứng chỉ không",
+                "Tôi có cần điều kiện gì để tham gia kỳ thi không?",
+                "Việc vượt qua kỳ thi có lợi ích gì cho việc tìm việc làm?",
+                "Tôi nên chuẩn bị cho kỳ thi như thế nào?"
+            ]
+        },
+        {
+            "id": "dialog-177",
+            "queries": [
+                "Bạn nghĩ những tiến bộ đáng kinh ngạc gần đây trong công nghệ là gì?",
+                "Tôi cũng nghĩ AI thật tuyệt vời! Nhưng bạn có nghĩ những công nghệ này sẽ thay thế con người không?",
+                "Bạn dự đoán gì về sự phát triển của công nghệ trong tương lai?",
+                "Thật sự rất thú vị! Tôi mong chờ những thay đổi mà sự phát triển của công nghệ sẽ mang lại trong tương lai."
+            ]
+        },
+        {
+            "id": "dialog-178",
+            "queries": [
+                "AGI là gì?",
+                "Bạn nghĩ công nghệ này sẽ có tác động gì đến tương lai của chúng ta?",
+                "Công nghệ bây giờ đã hoàn thiện chưa?",
+                "Tôi muốn áp dụng AGI vào ngành của chúng tôi, tôi có thể làm như thế nào?",
+                "Tôi làm việc trong ngành marketing và muốn sử dụng nó để viết các content quảng bá, tôi phải làm thế nào?",
+                "Được rồi, hiểu rồi.",
+                "Bây giờ công nghệ này có thể được sử dụng để viết bài trên quy mô lớn không?"
+            ]
+        },
+        {
+            "id": "dialog-179",
+            "queries": [
+                "Bạn có nghĩ robot có thể thay thế con người?",
+                "Vậy bạn nghĩ robot sẽ phát triển như thế nào trong tương lai?",
+                "Bạn thích chó robot hay mèo robot hơn?",
+                "Bạn có nghĩ thú cưng robot sẽ thay thế thú cưng thật không?",
+                "Bạn biết những ứng dụng robot thật nào không?",
+                "Vậy bạn nghĩ ứng dụng robot hứa hẹn nhất trong tương lai là gì?",
+                "Bạn có nghĩ robot có thể mô phỏng cảm xúc của con người không?",
+                "Vậy bạn có nghĩ rằng robot nên có cảm xúc và ý chí độc lập của riêng mình không?",
+                "Bạn nghĩ mối quan hệ giữa robot và con người sẽ như thế nào trong tương lai?",
+                "Vậy bạn có nghĩ rằng robot có thể trở thành bạn của con người trong tương lai không?"
+            ]
+        },
+        {
+            "id": "dialog-180",
+            "queries": [
+                "Bạn có biết thực tế ảo?",
+                "Nó có ứng dụng gì?",
+                "Thực tế ảo thực sự là gì?",
+                "Có ví dụ nào không?",
+                "Trải nghiệm chơi game thực tế ảo như thế nào?",
+                "Có phải một số người đã nghiện và không thể tự giải thoát?",
+                "Công nghệ thực tế ảo có ảnh hưởng đến khả năng giao tiếp của chúng ta không?",
+                "Sự khác biệt giữa giao lưu trong thế giới ảo và giao tiếp trong thế giới thực là gì?",
+                "Chúng ta có thể làm gì trong thực tế ảo?",
+                "Công nghệ thực tế ảo có ứng dụng gì trong giáo dục?"
+            ]
+        },
+        {
+            "id": "dialog-182",
+            "queries": [
+                "Những sản phẩm tuyệt vời trong lĩnh vực trí tuệ nhân tạo những năm gần đây là gì?",
+                "Theo bạn thì cái nào là tốt nhất? Và bạn có thể giải thích tại sao điều này là tốt nhất từ các góc nhìn khác nhau không",
+                "Tuyệt vời, bạn có thể kể cho tôi nghe ứng dụng thực tế của nó không"
+            ]
+        },
+        {
+            "id": "dialog-183",
+            "queries": [
+                "Khái niệm về robot?",
+                "Công dụng của robot trong cuộc sống là gì?",
+                "Nó có thể thay thế con người và khiến một lượng lớn người dân mất việc. Bạn nghĩ sao?",
+                "Nghề nào không dễ bị thay thế?"
+            ]
+        },
+        {
+            "id": "dialog-184",
+            "queries": [
+                "Bạn nghĩ robot sẽ phát triển như thế nào trong tương lai?",
+                "Vậy nó có tác động gì đến con người chúng ta?",
+                "Tôi nghe nói nó cũng được sử dụng trong lĩnh vực y tế. Bạn có thể cho tôi biết về một trường hợp trong lĩnh vực này không?",
+                "Điều này nghe có vẻ tuyệt vời. Nhưng một số người lo ngại robot sẽ mất kiểm soát và gây hại cho con người. Bạn nghĩ gì về vấn đề này?",
+                "Cảm ơn câu trả lời của bạn. Bạn nghĩ công nghệ này sẽ phát triển theo hướng nào trong tương lai?"
+            ]
+        },
+        {
+            "id": "dialog-185",
+            "queries": [
+                "Các lĩnh vực nghiên cứu mới nhất trong điện toán lượng tử là gì?",
+                "Viết theo phong cách viễn tưởng để tạo ra một đoạn văn không quá 200 từ về chủ đề này",
+                "Viết thêm 1 bài thơ nữa"
+            ]
+        },
+        {
+            "id": "dialog-186",
+            "queries": [
+                "Gần đây tiền kỹ thuật số dường như ngày càng trở nên phổ biến, bạn có nghĩ tiền kỹ thuật số có tương lai không?",
+                "Nhưng nó cũng có một số vấn đề, bạn biết không?",
+                "Tôi nghe nói một số nước đã bắt đầu nghiên cứu về phân phối, bạn nghĩ việt nam nên làm gì"
+            ]
+        },
+        {
+            "id": "dialog-187",
+            "queries": [
+                "Gần đây bạn có chịu nhiều áp lực học tập không?",
+                "Cha mẹ bạn có còn thời gian và sức lực để giúp bạn làm bài tập về nhà không?",
+                "Bạn đã sử dụng AI để giúp bạn hoàn thành bài tập về nhà chưa?",
+                "Bạn biết gì về AI như chatGPT",
+                "Bạn có nghĩ chatGPT có giúp ích gì cho cuộc sống hiện tại của bạn không?",
+                "Bạn có giới thiệu chatGPT với cha mẹ hoặc những người xung quanh bạn không?",
+                "Gần đây, Samsung và NAVER có kế hoạch hợp tác để tạo ra AI và chip AI tổng hợp. Bạn có biết hai công ty này không?",
+                "Bạn có nghĩ rằng hai công ty cùng phát triển nền tảng trí tuệ nhân tạo tổng hợp sẽ cạnh tranh với chatGPT không?",
+                "Bạn sẽ chọn chatGPT hay công cụ AI do hai công ty này cùng sản xuất?",
+                "Công ty nào được đề cập trước đó sẽ hợp tác với Samsung?",
+                "Vậy thì hãy giới thiệu công ty này nhé.",
+                "Gần đây bạn có chịu nhiều áp lực về bài tập về nhà không?"
+            ]
+        },
+        {
+            "id": "dialog-188",
+            "queries": [
+                "Chọn giày leo núi như thế nào?",
+                "Làm cách nào tôi có thể đảm bảo rằng giày đi bộ đường dài tôi chọn không thấm nước?",
+                "Sản phẩm chống trượt có dùng tương tự như giày đi bộ đường dài được không"
+            ]
+        },
+        {
+            "id": "dialog-189",
+            "queries": [
+                "Những địa điểm nào thích hợp để ngắm mây ở Lào Cai",
+                "Tôi có thể đi tàu từ Hà Nội tới Sapa được không",
+                "Lâu quá, có cách nào di chuyển thuận tiện và nhanh chóng hơn không?"
+            ]
+        },
+        {
+            "id": "dialog-190",
+            "queries": [
+                "Tôi muốn đi du lịch ở Mông cổ, vui lòng giới thiệu cho tôi một vài hoạt động phải thử nhé",
+                "Hãy nói về ưu nhược điểm của các hoạt động trên",
+                "Hoạt động nào là bắt buộc nên thử"
+            ]
+        },
+        {
+            "id": "dialog-191",
+            "queries": [
+                "Bạn có biết Mozart không?",
+                "Bạn có thể giới thiệu các tác phẩm của Mozart được không?",
+                "Âm nhạc của Mozart có đặc điểm gì?",
+                "Âm nhạc của Mozart thuộc thời kỳ nào?",
+                "Tại sao nhạc Mozart lại được yêu thích đến vậy?",
+                "Bạn yêu thích tác phẩm nào của Mozart nhất?",
+                "Mozart không may qua đời. Bạn có biết ông ấy mất lúc bao nhiêu tuổi không?",
+                "Bạn có biết cuộc sống cá nhân của Mozart không?",
+                "Ngoài âm nhạc, Mozart còn có tài năng gì khác?",
+                "Bạn nghĩ âm nhạc của Mozart có tác động gì đến lĩnh vực âm nhạc ngày nay?"
+            ]
+        },
+        {
+            "id": "dialog-192",
+            "queries": [
+                "Hãy giới thiệu về thơ của Xuân Diệu",
+                "Bài thơ nào viết về nỗi nhớ quê hương",
+                "Còn thơ của Hàn mặc tử thì sao",
+                "Ai viết thơ hay hơn"
+            ]
+        },
+        {
+            "id": "dialog-193",
+            "queries": [
+                "Bạn nghĩ triều đại nào của Việt Nam trong quá khứ là hùng mạnh nhất",
+                "Vị quân vương nổi tiếng nhất trong việc chống quân xâm lăng phía Bắc là ai",
+                "Vì sao vậy?",
+                "Nguyên nhân dẫn tới sự sụp đổ của triều đại này là gì?"
+            ]
+        },
+        {
+            "id": "dialog-194",
+            "queries": [
+                "Nguyễn Trãi làm quan ở triều đại nào",
+                "Tác phẩm nổi bật của ông ấy là gì?",
+                "Ông ấy có em trai không?",
+                "Ông ấy có phải người viết Hịch tướng sĩ không",
+                "Giới thiệu về tác phẩm này"
+            ]
+        },
+        {
+            "id": "dialog-196",
+            "queries": [
+                "Bạn có biết chế độ ăn ít chất béo là gì không?",
+                "Tôi thấy một số sản phẩm có ghi \"ít béo\" nhưng chúng vẫn rất ngọt. sao lại thế ta?",
+                "Trong trường hợp nào tôi cần ăn chế độ ăn ít chất béo?",
+                "Hãy giúp tôi tạo ra các công thức nấu ăn cho cả 1 tuần. Tôi muốn thử chế độ ăn ít chất béo."
+            ]
+        },
+        {
+            "id": "dialog-197",
+            "queries": [
+                "Sử dụng máy tính trong thời gian dài có nguy hiểm gì?",
+                "Làm thế nào để ngăn ngừa tổn thương thị lực và cơ thể do sử dụng máy tính trong thời gian dài?",
+                "Bạn có thể giới thiệu cho tôi một số loại màn hình chống bức xạ được không?",
+                "Thế làm sao biết màn nào hiệu quả nhất, chỉ số nào để biết"
+            ]
+        },
+        {
+            "id": "dialog-198",
+            "queries": [
+                "Ăn chuối có tốt cho việc đại tiện không?",
+                "Tôi có thể ăn nó khi bụng đói không?",
+                "Thế cái gì sẽ không thể ăn được?"
+            ]
+        },
+        {
+            "id": "dialog-199",
+            "queries": [
+                "Có phải không nên uống nước đã được đun sôi nhiều lần?",
+                "Uống quá nhiều nước có gây gánh nặng cho thận không?",
+                "Các triệu chứng là gì?",
+                "Nếu đến bệnh viện khám loại bệnh này thì nên khám ở khoa nào?"
+            ]
+        },
+        {
+            "id": "dialog-200",
+            "queries": [
+                "Làm thế nào để làm sạch một máy lọc nước?",
+                "thời gian bảo trì thay lõi lọc bao lâu 1 lần là ổn",
+                "Có những thương hiệu nào tốt",
+                "Tôi muốn mua loại mà vừa lọc vừa có thể làm nước nóng lạnh, loại nào ok"
+            ]
+        },
+        {
+            "id": "dialog-201",
+            "queries": [
+                "Làm thế nào để giúp trẻ ngủ đều đặn hơn?",
+                "Con tôi ngày nào đi ngủ cũng khóc, tôi phải làm sao?",
+                "Bạn có thể cho tôi biết cụ thể hơn về đề xuất thứ hai của bạn không?",
+                "Gần đây tôi muốn dạy bé nhà tôi 1 vài kĩ năng mới, gợi ý?",
+                "Gợi ý thứ 2 rất hay, nói kĩ hơn"
+            ]
+        },
+        {
+            "id": "dialog-202",
+            "queries": [
+                "Tôi rất thích chạy bộ. Tôi nghĩ chạy bộ có thể giúp tôi thư giãn và tập thể dục cùng một lúc, bạn nghĩ sao?",
+                "Các biện pháp để tránh gây nguy hiểm khi chơi môn thể thao này là gì?",
+                "Ngoài những biện pháp phòng ngừa này, bạn có đề xuất nào khác không?"
+            ]
+        },
+        {
+            "id": "dialog-203",
+            "queries": [
+                "Tôi muốn mua bể cá và nuôi cá tại nhà, loại cá nào phù hợp?",
+                "Bể ở nhà tương đối nhỏ. Bạn có thể giới thiệu một số loài cá nhỏ không?",
+                "Nếu không có thời gian chăm sóc thì nên nuôi cái gì?",
+                "Những loại này cần được cho ăn bao lâu một lần?"
+            ]
+        },
+        {
+            "id": "dialog-204",
+            "queries": [
+                "Gần đây tôi phát hiện trong nhà có vài con gián.",
+                "Tôi thấy các blogger trên mạng dùng axit boric để làm thuốc diệt gián, bạn thấy cách này có khả thi không?",
+                "Bạn có thể hướng dẫn tôi cách sử dụng axit boric để làm thuốc diệt gián được không?",
+                "Loại này có an toàn không"
+            ]
+        },
+        {
+            "id": "dialog-205",
+            "queries": [
+                "Bạn có biết gì về vắc-xin?",
+                "Bạn nghĩ lợi ích của việc tiêm phòng là gì?",
+                "Bạn nghĩ nên sắp xếp tiêm chủng như thế nào?",
+                "Vắc xin viêm gan B nên tiêm khi nào"
+            ]
+        },
+        {
+            "id": "dialog-206",
+            "queries": [
+                "Các triệu chứng của COVID-19 là gì?",
+                "Sốt sẽ đến mức nào?",
+                "Mất vị giác sẽ kéo dài khoảng bao lâu?",
+                "Câu hỏi đầu tiên tôi hỏi là gì?"
+            ]
+        },
+        {
+            "id": "dialog-207",
+            "queries": [
+                "Tôi nên làm gì nếu gần đây tôi liên tục bị nấc?",
+                "Về hành vi ăn uống chúng ta nên chú ý điều gì?",
+                "Thói quen sinh hoạt cần chú ý điều gì?",
+                "Nấc cụt có phải là nguy cơ mắc bệnh tiềm ẩn không?",
+                "Xin giới thiệu một số loại thuốc điều trị chứng trào ngược axit và đầy hơi?",
+                "Bạn thường tăng cường chức năng tiêu hóa của mình bằng cách nào?"
+            ]
+        },
+        {
+            "id": "dialog-208",
+            "queries": [
+                "Ai là tác giả của \"Air on the G String\"?",
+                "Có nhà soạn nhạc nào khác trong gia đình họ không?",
+                "Phong cách làm việc của anh ấy là gì?",
+                "Có phải \"Bốn mùa\" là tác phẩm của anh ấy không?"
+            ]
+        },
+        {
+            "id": "dialog-209",
+            "queries": [
+                "Bạn đã nghe nói về Minecraft chưa?",
+                "Tôi cảm thấy trò chơi này hơi nhàm chán.",
+                "Bạn nghĩ gì về MOBA?",
+                "Bạn có đề xuất trò chơi nào không?",
+                "Bạn biết về thể loại khác không",
+                "Tôi đang tìm một số trò chơi theo phong cách pixel. Bạn có biết trò chơi nào theo phong cách pixel không?",
+                "Tôi thích khám phá những thế giới chưa biết. Bạn có thể giới thiệu cho tôi một số trò chơi phiêu lưu hay không?",
+                "Tôi thích thử thách bản thân, vậy bạn có gợi ý gì cho game kiểu này không?",
+                "Những trò chơi này có dễ chơi không?",
+                "Câu hỏi cuối cùng, bạn thích loại trò chơi nào?"
+            ]
+        },
+        {
+            "id": "dialog-210",
+            "queries": [
+                "Đề xuất phim hay",
+                "Tôi thích phim hài và phim hành động.",
+                "Tôi đã xem phim này vào tháng trước. Bạn có đề xuất nào khác không?",
+                "Được rồi, tôi sẽ đi xem. Cảm ơn lời đề nghị của bạn."
+            ]
+        },
+        {
+            "id": "dialog-211",
+            "queries": [
+                "Tôi cần mang theo những thiết bị gì khi đi cắm trại?",
+                "Đi cắm trại cần chú ý điều gì?",
+                "Có nên đi một mình cho vui"
+            ]
+        },
+        {
+            "id": "dialog-212",
+            "queries": [
+                "Đề xuất một số phim cho tôi. Tôi muốn xem một bộ phim việt nam",
+                "Bộ phim đầu tiên bạn đề xuất rất hay. Cho tôi biết ai đạo diễn đi",
+                "Giới thiệu ngắn gọn về bộ phim đầu tiên bạn giới thiệu.", 
+                "Nam chính trong phim này còn đóng những phim nào nữa?", 
+                "Anh ấy đã tham gia những game show truyền hình nào."
+            ]
+        },
+        {
+            "id": "dialog-214",
+            "queries": [
+                "Bộ phim truyền hình \"Cảnh sát hình sự\" chủ yếu kể câu chuyện gì?",
+                "Nó nói về những chủ đề nào",
+                "Vộ phim này có bao nhiêu phần?"
+            ]
+        },
+        {
+            "id": "dialog-216",
+            "queries": [
+                "Bạn có thể giới thiệu một bài hát được không?",
+                "Bạn có thể cho tôi biết lý do bạn giới thiệu bài hát này không?"
+            ]
+        },
+        {
+            "id": "dialog-217",
+            "queries": [
+                "bạn có biết Ngô Thanh Vân đã từng tham gia phim Hollywood",
+                "Liệt kê các phim cô ấy từng đóng",
+                "Thế các phim mà cô ấy đạo diễn thì sao",
+                "Nhân vật nam chính của những bộ phim này là ai?"
+            ]
+        },
+        {
+            "id": "dialog-219",
+            "queries": [
+                "Bộ phim yêu thích của bạn là gì?",
+                "Tất nhiên, bạn có thể giới thiệu cho tôi một số bộ phim nổi tiếng gần đây không?",
+                "Nghe hay đấy, bạn có thể cho tôi biết phim nào trong số này là phim khoa học viễn tưởng không?",
+                "Được rồi, bạn có thể giới thiệu cho tôi một số phim khoa học viễn tưởng khác được không?"
+            ]
+        },
+        {
+            "id": "dialog-220",
+            "queries": [
+                "Xin chào, tôi rất thích Taylor Swift. Bạn có thể cho tôi biết thêm về cô ấy?",
+                "Nghe nói cô ấy viết nhạc rất giỏi, bạn có biết bài nào không?",
+                "Phong cách âm nhạc của cô ấy là gì?",
+                "Cô ấy có biệt danh là gì"
+            ]
+        },
+        {
+            "id": "dialog-221",
+            "queries": [
+                "Bạn nghĩ gì về các báo cáo kinh doanh gần đây của Hòa Phát",
+                "Tại sao Hòa phát gần đây lại thông báo thua lỗ",
+                "Bạn nghĩ có nên đầu tư vào hòa phát không",
+                "Bạn nghĩ nên đóng góp gì cho lãnh đạo hòa phát",
+                "Hòa phát còn mảng kinh doanh nào khác không"
+            ]
+        },
+        {
+            "id": "dialog-222",
+            "queries": [
+                "Đánh giá mức độ nổi tiếng của Amee như thế nào?",
+                "Cô ấy sinh năm bao nhiêu?",
+                "Cô ấy có phải ca sĩ triển vọng?"
+            ]
+        },
+        {
+            "id": "dialog-223",
+            "queries": [
+                "Hãy giới thiệu phim của Thái Hòa",
+                "Có tác phẩm nào chiếu trên truyền hình không",
+                "Biệt danh của Thái Hòa là gì",
+                "Tại sao vậy",
+                "Bộ phim truyền hình nổi tiếng nhất của Trường Giang là gì?",
+                "Anh ấy sinh ra ở đâu"
+            ]
+        },
+        {
+            "id": "dialog-225",
+            "queries": [
+                "Gần đây tôi có xem một bộ phim tên là Black Widow, một bộ phim thuộc Vũ trụ Điện ảnh Marvel. Bạn nghĩ gì về bộ phim này?",
+                "Các nhân vật nữ trong phim này đều rất mạnh mẽ, họ đều có những câu chuyện và tính cách riêng. Ngoài ra, âm nhạc của phim này cũng rất hay, đặc biệt là ở những cảnh hành động, âm nhạc được phối hợp rất ăn ý. Bạn có thể giới thiệu bất kỳ bộ phim tương tự nào khác trong những năm gần đây không?",
+                "Nhạc phim epic là nhạc kiểu gì",
+                "Liệt kê các phim có loại nhạc này hay"
+            ]
+        },
+        {
+            "id": "dialog-226",
+            "queries": [
+                "Có trò chơi thú vị nào bạn có thể giới thiệu gần đây không?",
+                "Tôi đã chơi hết rồi nhưng tôi cảm thấy hơi chán.",
+                "Bạn có đề xuất gì không?",
+                "Nghe có vẻ thú vị, tôi sẽ thử. Cảm ơn lời đề nghị của bạn."
+            ]
+        }
+    ]
+}

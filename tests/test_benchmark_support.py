@@ -1,0 +1,299 @@
+import csv
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.benchmarks.core.benchmark_sample import BenchmarkSample
+from src.benchmarks.core.benchmark_loader import BenchmarkSelection
+from src.benchmarks.core.format_prompt import format_benchmark_prompt
+from src.benchmarks.core.row_utils import normalize_options
+from src.benchmarks.sea_helm.sea_helm_loader import SeaHelmLoader
+from src.domain.data_structures.generation_output import GenerationOutput
+from src.evaluation.benchmark_summary import aggregate_benchmark_summary
+from src.evaluation.benchmark_runner import BenchmarkRunner
+from src.evaluation.multiple_choice_answer_extractor import (
+    MultipleChoiceAnswerExtractor,
+)
+from src.evaluation.sample_result import SampleResult
+from src.evaluation.short_answer_extractor import ShortAnswerExtractor
+from src.benchmarks.vbench.vbench_loader import VBenchLoader
+from src.benchmarks.vmlu.vmlu_loader import VMLULoader
+from src.pipeline.cli.argument_parser import build_argument_parser
+from src.pipeline.cli.config_builder import build_pipeline_and_execution_options
+from src.pipeline.config.modules.enums import BenchmarkName
+from src.pipeline.orchestration.result_store import ResultStore
+
+
+def _result(
+    sample_id: str,
+    gold_answer: str | None,
+    predicted_answer: str | None,
+) -> SampleResult:
+    return SampleResult(
+        sample_id=sample_id,
+        gold_answer=gold_answer,
+        predicted_answer=predicted_answer,
+        is_correct=(
+            predicted_answer == gold_answer
+            if gold_answer is not None and predicted_answer is not None
+            else False
+            if gold_answer is not None
+            else None
+        ),
+        explicit_tokens=0,
+        explicit_steps=0,
+        latent_steps=0,
+        latent_to_explicit_switches=0,
+        explicit_to_latent_switches=0,
+        avg_latent_entropy=0.0,
+        avg_explicit_entropy=0.0,
+        elapsed_seconds=0.0,
+        generated_text="",
+    )
+
+
+class BenchmarkSupportTests(unittest.TestCase):
+    def test_vbench_filters_type_domain_and_omits_agent_rows(self) -> None:
+        loader = VBenchLoader()
+        first_short = loader.load(
+            limit=1,
+            cache_dir=None,
+            selection=BenchmarkSelection(question_type="short_answer"),
+        )
+        self.assertEqual(first_short[0].options, {})
+        self.assertIsNone(first_short[0].answer_key)
+
+        first_choice = loader.load(
+            limit=1,
+            cache_dir=None,
+            selection=BenchmarkSelection(
+                domain="physics",
+                question_type="multiple_choice",
+            ),
+        )
+        self.assertTrue(first_choice[0].options)
+        self.assertEqual(first_choice[0].submission_id, 44)
+
+    def test_vbench_rejects_agent_filter(self) -> None:
+        with self.assertRaisesRegex(ValueError, "function-calling"):
+            VBenchLoader().load(
+                limit=1,
+                cache_dir=None,
+                selection=BenchmarkSelection(question_type="agent"),
+            )
+
+    def test_vmlu_test_has_choices_and_no_gold_label(self) -> None:
+        sample = VMLULoader().load(
+            limit=1,
+            cache_dir=None,
+            selection=BenchmarkSelection(),
+        )[0]
+        self.assertEqual(sample.sample_id, "28-0021")
+        self.assertEqual(set(sample.options), {"A", "B", "C", "D"})
+        self.assertIsNone(sample.answer_key)
+
+    def test_sea_helm_loaders_map_mcq_and_context_qa_rows(self) -> None:
+        loader = SeaHelmLoader()
+        causal_sample = loader._to_sample(
+            {
+                "id": "cause-1",
+                "premise": "The ground was wet.",
+                "question": "cause",
+                "choice1": "It rained.",
+                "choice2": "The sun was shining.",
+                "label": 0,
+            },
+            "NLR_CAUSAL_REASONING",
+            0,
+        )
+        self.assertEqual(causal_sample.answer_key, "A")
+        self.assertEqual(causal_sample.options["B"], "The sun was shining.")
+
+        qa_sample = loader._to_sample(
+            {
+                "id": "qa-1",
+                "question": "Who wrote it?",
+                "context": "A passage.",
+                "answers": {"text": ["A. Writer"]},
+            },
+            "NLU_QUESTION_ANSWERING",
+            0,
+        )
+        self.assertEqual(qa_sample.context, "A passage.")
+        self.assertEqual(qa_sample.answer_key, "A. Writer")
+
+    def test_extractors_support_letter_and_short_answer_outputs(self) -> None:
+        choice_extractor = MultipleChoiceAnswerExtractor(
+            {"A", "B", "C", "D"},
+            think_end_text="</think>",
+        )
+        self.assertEqual(choice_extractor.extract("</think>\\boxed{c}"), "C")
+
+        short_extractor = ShortAnswerExtractor("</think>")
+        self.assertEqual(
+            short_extractor.extract("reasoning\n#### 1,000"),
+            "1,000",
+        )
+        self.assertEqual(
+            short_extractor.extract(r"reasoning \boxed{\frac{1}{2}}"),
+            r"\frac{1}{2}",
+        )
+        self.assertTrue(short_extractor.is_correct("1,000", "1000"))
+
+    def test_context_is_included_in_prompt(self) -> None:
+        sample = BenchmarkSample(
+            sample_id="qa-1",
+            question="What happened?",
+            options={},
+            answer_key="",
+            context="A short passage.",
+        )
+        prompt = format_benchmark_prompt(sample)
+        self.assertIn("Context:\nA short passage.", prompt)
+        self.assertIn("Question:\nWhat happened?", prompt)
+
+    def test_runner_keeps_test_predictions_unscored_without_gold(self) -> None:
+        class FakeEngine:
+            def generate(self, generation_input):
+                del generation_input
+                return GenerationOutput(
+                    text="\\boxed{B}",
+                    answer_segment="\\boxed{B}",
+                    explicit_tokens=1,
+                    explicit_steps=1,
+                    latent_steps=0,
+                    latent_to_explicit_switches=0,
+                    explicit_to_latent_switches=0,
+                    avg_latent_entropy=0.0,
+                    avg_explicit_entropy=0.0,
+                )
+
+        sample = BenchmarkSample(
+            sample_id="test-1",
+            question="Choose an answer.",
+            options={"A": "first", "B": "second"},
+            answer_key=None,
+        )
+        runner = BenchmarkRunner(
+            engine=FakeEngine(),
+            prompt_formatter=format_benchmark_prompt,
+            extractor=MultipleChoiceAnswerExtractor(
+                {"A", "B"},
+                think_end_text=None,
+            ),
+            max_steps=2,
+            temperature=0.0,
+            max_candidate_tokens=1,
+            cumulative_prob_threshold=1.0,
+        )
+        summary = runner.run([sample])
+        self.assertEqual(summary.results[0].predicted_answer, "B")
+        self.assertIsNone(summary.results[0].is_correct)
+        self.assertEqual(summary.scored_samples, 0)
+
+    def test_cli_builds_vbench_filter_config(self) -> None:
+        args = build_argument_parser().parse_args(
+            [
+                "--model",
+                "DEEPSEEK_R1_DISTILL_QWEN_1_5B",
+                "--policy",
+                "ZERO_SHOT",
+                "--benchmark",
+                "VBENCH",
+                "--domain",
+                "physics",
+                "--type",
+                "multiple_choice",
+            ]
+        )
+        config, _ = build_pipeline_and_execution_options(args)
+        self.assertEqual(config.benchmark_domain, "physics")
+        self.assertEqual(config.benchmark_type, "multiple_choice")
+
+    def test_existing_config_without_selection_fields_still_matches(self) -> None:
+        args = build_argument_parser().parse_args(
+            [
+                "--model",
+                "DEEPSEEK_R1_DISTILL_QWEN_1_5B",
+                "--policy",
+                "ZERO_SHOT",
+                "--benchmark",
+                "MED_QA",
+            ]
+        )
+        config, _ = build_pipeline_and_execution_options(args)
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            store = ResultStore(Path(temporary_directory))
+            store.save_or_validate_config(config)
+            saved_config_path = Path(temporary_directory) / "config.json"
+            saved_config = json.loads(saved_config_path.read_text(encoding="utf-8"))
+            for key in (
+                "benchmark_subset",
+                "benchmark_split",
+                "benchmark_domain",
+                "benchmark_type",
+            ):
+                saved_config.pop(key)
+            saved_config_path.write_text(
+                json.dumps(saved_config),
+                encoding="utf-8",
+            )
+            store.save_or_validate_config(config)
+
+    def test_unlabeled_samples_do_not_dilute_accuracy(self) -> None:
+        summary = aggregate_benchmark_summary(
+            [
+                _result("labeled", "A", "A"),
+                _result("unlabeled", None, "B"),
+            ]
+        )
+        self.assertEqual(summary.scored_samples, 1)
+        self.assertEqual(summary.accuracy, 1.0)
+
+    def test_submission_exports_keep_the_expected_formats(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            store = ResultStore(Path(temporary_directory))
+            samples = [
+                BenchmarkSample(
+                    sample_id="8138",
+                    question="Question",
+                    options={},
+                    answer_key=None,
+                    submission_id=8138,
+                )
+            ]
+            store.save_submission(
+                BenchmarkName.VBENCH,
+                samples,
+                [_result("8138", None, "A")],
+            )
+            record = json.loads(
+                (Path(temporary_directory) / "submission.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()[0]
+            )
+            self.assertEqual(record, {"id": 8138, "answer": "A"})
+
+            samples[0] = BenchmarkSample(
+                sample_id="41-0001",
+                question="Question",
+                options=normalize_options(["A. one", "B. two"]),
+                answer_key=None,
+                submission_id="41-0001",
+            )
+            store.save_submission(
+                BenchmarkName.VMLU,
+                samples,
+                [_result("41-0001", None, "B")],
+            )
+            with (Path(temporary_directory) / "submission.csv").open(
+                encoding="utf-8",
+                newline="",
+            ) as file:
+                rows = list(csv.reader(file))
+            self.assertEqual(rows, [["id", "answer"], ["41-0001", "B"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

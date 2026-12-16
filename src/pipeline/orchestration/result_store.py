@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 from dataclasses import asdict
@@ -6,6 +7,8 @@ from typing import Any
 
 from src.evaluation.benchmark_summary import BenchmarkSummary
 from src.evaluation.sample_result import SampleResult
+from src.benchmarks.core.benchmark_sample import BenchmarkSample
+from src.pipeline.config.modules.enums import BenchmarkName
 from src.pipeline.config.pipeline_config import PipelineConfig
 
 CONFIG_FILENAME = "config.json"
@@ -28,6 +31,13 @@ class ResultStore:
 
         if self.config_path.exists():
             existing = json.loads(self.config_path.read_text(encoding="utf-8"))
+            for key, default in {
+                "benchmark_subset": None,
+                "benchmark_split": "test",
+                "benchmark_domain": None,
+                "benchmark_type": None,
+            }.items():
+                existing.setdefault(key, default)
             if existing != serialized:
                 raise ValueError(
                     f"Config mismatch in existing run directory: {self.run_dir}"
@@ -77,6 +87,47 @@ class ResultStore:
             encoding="utf-8",
         )
         os.replace(self._summary_tmp_path, self.summary_path)
+
+    def save_submission(
+        self,
+        benchmark_name: BenchmarkName,
+        samples: list[BenchmarkSample],
+        results: list[SampleResult],
+    ) -> None:
+        if benchmark_name not in {BenchmarkName.VBENCH, BenchmarkName.VMLU}:
+            return
+
+        results_by_id = {result.sample_id: result for result in results}
+        if benchmark_name == BenchmarkName.VBENCH:
+            submission_path = self.run_dir / "submission.jsonl"
+            with submission_path.open("w", encoding="utf-8", newline="\n") as file:
+                for sample in samples:
+                    result = results_by_id[sample.sample_id]
+                    record = {
+                        "id": (
+                            sample.submission_id
+                            if sample.submission_id is not None
+                            else sample.sample_id
+                        ),
+                        "answer": result.predicted_answer or "",
+                    }
+                    file.write(json.dumps(record, ensure_ascii=False) + "\n")
+            return
+
+        submission_path = self.run_dir / "submission.csv"
+        with submission_path.open("w", encoding="utf-8", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(("id", "answer"))
+            for sample in samples:
+                result = results_by_id[sample.sample_id]
+                writer.writerow(
+                    (
+                        sample.submission_id
+                        if sample.submission_id is not None
+                        else sample.sample_id,
+                        result.predicted_answer or "",
+                    )
+                )
 
     def _serialize_config(self, config: PipelineConfig) -> dict[str, Any]:
         return json.loads(json.dumps(asdict(config)))

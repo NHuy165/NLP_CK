@@ -4,9 +4,9 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class SampleResult:
     sample_id: str
-    gold_answer: str
+    gold_answer: str | None
     predicted_answer: str | None
-    is_correct: bool
+    is_correct: bool | None
     explicit_tokens: int
     explicit_steps: int
     latent_steps: int

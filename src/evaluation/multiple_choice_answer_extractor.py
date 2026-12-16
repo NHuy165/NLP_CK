@@ -1,5 +1,6 @@
 import re
 
+from src.benchmarks.core.benchmark_sample import BenchmarkSample
 from src.evaluation.answer_extractor import AnswerExtractor
 
 _SPECIAL_TOKEN_PATTERN = re.compile(r"<｜[^｜]+｜>|<\|[^|]+\|>|</s>")
@@ -23,7 +24,8 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
         self.valid_choices = set(valid_choices)
         self.think_end_text = think_end_text
 
-        choices = "".join(sorted(self.valid_choices))
+        uppercase_choices = "".join(sorted(self.valid_choices))
+        choices = uppercase_choices + uppercase_choices.lower()
         non_choice_suffix = r"(?![A-Za-z0-9]|[-/][A-Za-z0-9]|\.[ \t]*[a-z])"
 
         self._boxed_choice_pattern = re.compile(
@@ -59,7 +61,12 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
             rf"^[\$*]*([{choices}])(?:\.(?![ \t]*[a-z]|[A-Za-z0-9])|[\)\:]|\s+[\-\–\—]\s+)(?![a-z0-9])"
         )
 
-    def extract(self, answer_segment: str) -> str | None:
+    def extract(
+        self,
+        answer_segment: str,
+        sample: BenchmarkSample | None = None,
+    ) -> str | None:
+        del sample
         if self.think_end_text and self.think_end_text in answer_segment:
             for segment in reversed(answer_segment.split(self.think_end_text)):
                 extracted = self._extract_from_segment(segment)
@@ -110,11 +117,11 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
     def _extract_from_answer_label(self, text: str) -> str | None:
         prefix_matches = self._label_prefix_pattern.findall(text)
         if prefix_matches:
-            return prefix_matches[-1]
+            return prefix_matches[-1].upper()
 
         suffix_matches = self._label_suffix_pattern.findall(text)
         if suffix_matches:
-            return suffix_matches[-1]
+            return suffix_matches[-1].upper()
 
         return None
 
@@ -127,7 +134,7 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
         ):
             match = pattern.match(text)
             if match:
-                return match.group(1)
+                return match.group(1).upper()
         return None
 
     def _extract_from_trailing_standalone_line(self, text: str) -> str | None:
@@ -136,7 +143,7 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
             return None
         match = self._standalone_pattern.match(lines[-1])
         if match:
-            return match.group(1)
+            return match.group(1).upper()
         return None
 
     def _parse_choice_from_content(self, content: str) -> str | None:
@@ -150,5 +157,5 @@ class MultipleChoiceAnswerExtractor(AnswerExtractor):
 
         choice_match = self._boxed_choice_pattern.match(cleaned)
         if choice_match:
-            return choice_match.group(1)
+            return choice_match.group(1).upper()
         return None

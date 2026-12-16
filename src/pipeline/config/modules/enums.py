@@ -36,3 +36,9 @@ class StepperWrapperName(str, Enum):
 
 class BenchmarkName(str, Enum):
     MED_QA = "MED_QA"
+    VBENCH = "VBENCH"
+    VMLU = "VMLU"
+    SEA_HELM = "SEA_HELM"
+    VI_GSM8K = "VI_GSM8K"
+    VIMQA = "VIMQA"
+    VI_HERMES = "VI_HERMES"

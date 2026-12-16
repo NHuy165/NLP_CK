@@ -6,6 +6,7 @@ from src.evaluation.sample_result import SampleResult
 @dataclass(frozen=True)
 class BenchmarkSummary:
     total_samples: int
+    scored_samples: int
     correct_count: int
     unparsed_count: int
     accuracy: float
@@ -24,14 +25,16 @@ def aggregate_benchmark_summary(results: list[SampleResult]) -> BenchmarkSummary
     assert len(results) >= 1
 
     total_samples = len(results)
-    correct_count = sum(1 for r in results if r.is_correct)
+    scored_samples = sum(1 for r in results if r.gold_answer is not None)
+    correct_count = sum(1 for r in results if r.is_correct is True)
     unparsed_count = sum(1 for r in results if r.predicted_answer is None)
 
     return BenchmarkSummary(
         total_samples=total_samples,
+        scored_samples=scored_samples,
         correct_count=correct_count,
         unparsed_count=unparsed_count,
-        accuracy=correct_count / total_samples,
+        accuracy=correct_count / scored_samples if scored_samples else 0.0,
         avg_explicit_tokens=sum(r.explicit_tokens for r in results) / total_samples,
         avg_explicit_steps=sum(r.explicit_steps for r in results) / total_samples,
         avg_latent_steps=sum(r.latent_steps for r in results) / total_samples,

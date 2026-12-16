@@ -1,8 +1,7 @@
 from collections.abc import Mapping
 
-from datasets import load_dataset
-
 from src.benchmarks.core.benchmark_loader import BenchmarkLoader
+from src.benchmarks.core.benchmark_loader import BenchmarkSelection
 from src.benchmarks.core.benchmark_sample import BenchmarkSample
 
 
@@ -11,10 +10,13 @@ class MedQALoader(BenchmarkLoader):
         self,
         limit: int | None,
         cache_dir: str | None,
+        selection: BenchmarkSelection,
     ) -> list[BenchmarkSample]:
+        from datasets import load_dataset
+
         dataset = load_dataset(
             "GBaker/MedQA-USMLE-4-options",
-            split="test",
+            split=selection.split,
             cache_dir=cache_dir,
         )
 

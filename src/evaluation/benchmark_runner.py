@@ -65,9 +65,18 @@ class BenchmarkRunner:
         output = self.engine.generate(generation_input)
         elapsed_seconds = time.perf_counter() - start_time
 
-        predicted_answer = self.extractor.extract(output.answer_segment)
-        gold_answer = sample.answer_key.strip().upper()
-        is_correct = predicted_answer == gold_answer
+        predicted_answer = self.extractor.extract(output.answer_segment, sample)
+        gold_answer = (
+            sample.answer_key.strip().upper()
+            if sample.answer_key is not None
+            else None
+        )
+        if gold_answer is None:
+            is_correct = None
+        elif predicted_answer is None:
+            is_correct = False
+        else:
+            is_correct = self.extractor.is_correct(predicted_answer, gold_answer)
 
         return SampleResult(
             sample_id=sample.sample_id,

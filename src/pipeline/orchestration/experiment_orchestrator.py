@@ -1,6 +1,7 @@
 import logging
 from pathlib import Path
 
+from src.benchmarks.core.benchmark_loader import BenchmarkSelection
 from src.evaluation.benchmark_summary import (
     BenchmarkSummary,
     aggregate_benchmark_summary,
@@ -37,6 +38,12 @@ class ExperimentOrchestrator:
         samples = self.benchmark_cache.get_samples(
             benchmark_name=config.benchmark_name,
             limit=limit,
+            selection=BenchmarkSelection(
+                split=config.benchmark_split,
+                subset=config.benchmark_subset,
+                domain=config.benchmark_domain,
+                question_type=config.benchmark_type,
+            ),
         )
         assert len(samples) >= 1
 
@@ -91,6 +98,7 @@ class ExperimentOrchestrator:
         results_by_id = {result.sample_id: result for result in all_results}
         scoped_results = [results_by_id[sample.sample_id] for sample in samples]
         summary = aggregate_benchmark_summary(scoped_results)
+        store.save_submission(config.benchmark_name, samples, scoped_results)
 
         if len(all_results) == len(scoped_results):
             store.save_summary(summary)
@@ -103,10 +111,11 @@ class ExperimentOrchestrator:
             )
 
         logger.info(
-            "Finished %s: accuracy=%.4f (%d/%d), unparsed=%d",
+            "Finished %s: accuracy=%.4f (%d/%d scored, %d total), unparsed=%d",
             run_dir.name,
             summary.accuracy,
             summary.correct_count,
+            summary.scored_samples,
             summary.total_samples,
             summary.unparsed_count,
         )

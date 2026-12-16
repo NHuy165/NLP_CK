@@ -91,6 +91,33 @@ def _add_core_arguments(parser: argparse.ArgumentParser) -> None:
         help=f"Benchmark name ({format_enum_choices(BenchmarkName)}).",
     )
     group.add_argument(
+        "--benchmark-subset",
+        type=str,
+        default=None,
+        help="Dataset subset; required for SEA_HELM (NLR_CAUSAL_REASONING, NLU_BELEBELE_MCQA, or NLU_QUESTION_ANSWERING).",
+    )
+    group.add_argument(
+        "--benchmark-split",
+        type=str,
+        default="test",
+        help="Dataset split (default: test; SEA_HELM uses the vi split).",
+    )
+    group.add_argument(
+        "--domain",
+        type=str,
+        default=None,
+        help="Optional VBench domain filter.",
+    )
+    group.add_argument(
+        "--type",
+        "--question-type",
+        dest="benchmark_type",
+        type=str,
+        choices=("multiple_choice", "short_answer", "agent"),
+        default=None,
+        help="Optional VBench question type filter.",
+    )
+    group.add_argument(
         "--stepper",
         type=make_enum_parser(LatentStepperName),
         default=None,

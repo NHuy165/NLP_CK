@@ -68,8 +68,21 @@ class PipelineConfig:
         default_factory=SwiReasoningPolicyConfig
     )
     selar: SeLaRPolicyConfig = field(default_factory=SeLaRPolicyConfig)
+    benchmark_subset: str | None = None
+    benchmark_split: str = "test"
+    benchmark_domain: str | None = None
+    benchmark_type: str | None = None
 
     def __post_init__(self) -> None:
+        if self.benchmark_name != BenchmarkName.VBENCH and (
+            self.benchmark_domain is not None or self.benchmark_type is not None
+        ):
+            raise ValueError("--domain and --type are only supported by VBENCH.")
+        if self.benchmark_name != BenchmarkName.SEA_HELM and (
+            self.benchmark_subset is not None
+        ):
+            raise ValueError("--benchmark-subset is only supported by SEA_HELM.")
+
         if self.policy_name in POLICIES_WITHOUT_LATENT:
             assert self.stepper.latent_stepper_name == LatentStepperName.NONE
             assert self.stepper.wrapper_name == StepperWrapperName.NONE
