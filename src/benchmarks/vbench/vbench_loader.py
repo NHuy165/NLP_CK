@@ -71,6 +71,7 @@ class VBenchLoader(BenchmarkLoader):
                         question=first_text(row, "question"),
                         options=options,
                         answer_key=None,
+                        domain=domain,
                     )
                 )
                 if limit is not None and len(samples) >= limit:

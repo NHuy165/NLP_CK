@@ -5,8 +5,8 @@ from src.benchmarks.core.benchmark_loader import (
 )
 from src.benchmarks.core.benchmark_sample import BenchmarkSample
 from src.benchmarks.core.format_prompt import (
-    format_benchmark_prompt,
     format_multiple_choice_prompt,
+    format_vietnamese_benchmark_prompt,
 )
 from src.benchmarks.medqa.medqa_loader import MedQALoader
 from src.benchmarks.sea_helm.sea_helm_loader import SeaHelmLoader
@@ -43,12 +43,12 @@ _BENCHMARK_LOADER_REGISTRY: dict[BenchmarkName, type[BenchmarkLoader]] = {
 
 _BENCHMARK_PROMPT_FORMATTER_REGISTRY: dict[BenchmarkName, PromptFormatter] = {
     BenchmarkName.MED_QA: format_multiple_choice_prompt,
-    BenchmarkName.VBENCH: format_benchmark_prompt,
-    BenchmarkName.VMLU: format_benchmark_prompt,
-    BenchmarkName.SEA_HELM: format_benchmark_prompt,
-    BenchmarkName.VI_GSM8K: format_benchmark_prompt,
-    BenchmarkName.VIMQA: format_benchmark_prompt,
-    BenchmarkName.VI_HERMES: format_benchmark_prompt,
+    BenchmarkName.VBENCH: format_vietnamese_benchmark_prompt,
+    BenchmarkName.VMLU: format_vietnamese_benchmark_prompt,
+    BenchmarkName.SEA_HELM: format_vietnamese_benchmark_prompt,
+    BenchmarkName.VI_GSM8K: format_vietnamese_benchmark_prompt,
+    BenchmarkName.VIMQA: format_vietnamese_benchmark_prompt,
+    BenchmarkName.VI_HERMES: format_vietnamese_benchmark_prompt,
 }
 
 

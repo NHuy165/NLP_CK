@@ -9,3 +9,4 @@ class BenchmarkSample:
     answer_key: str | None
     context: str | None = None
     submission_id: str | int | None = None
+    domain: str | None = None
