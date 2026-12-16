@@ -39,7 +39,7 @@ class SeaHelmLoader(BenchmarkLoader):
         dataset = load_dataset(
             _DATASETS[selection.subset],
             "vi",
-            split=selection.split,
+            split="eval",
             cache_dir=cache_dir,
         )
         samples: list[BenchmarkSample] = []
