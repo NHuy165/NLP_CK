@@ -105,17 +105,46 @@ class BenchmarkSupportTests(unittest.TestCase):
         causal_sample = loader._to_sample(
             {
                 "id": "cause-1",
-                "premise": "The ground was wet.",
-                "question": "cause",
-                "choice1": "It rained.",
-                "choice2": "The sun was shining.",
-                "label": 0,
+                "prompts": [
+                    {
+                        "premise": "Mặt đất bị ướt.",
+                        "question_translated": "Điều gì có thể là nguyên nhân?",
+                        "choice1": "Trời đã mưa.",
+                        "choice2": "Mặt trời đang chiếu sáng.",
+                    }
+                ],
+                "metadata": {"question": "cause"},
+                "label": "choice1",
             },
             "NLR_CAUSAL_REASONING",
             0,
         )
         self.assertEqual(causal_sample.answer_key, "A")
-        self.assertEqual(causal_sample.options["B"], "The sun was shining.")
+        self.assertEqual(
+            causal_sample.question,
+            "Điều gì có thể là nguyên nhân?",
+        )
+        self.assertEqual(causal_sample.options["B"], "Mặt trời đang chiếu sáng.")
+
+        columnar_sample = loader._to_sample(
+            {
+                "id": "effect-1",
+                "prompts": {
+                    "premise": ["Đèn giao thông chuyển sang đỏ."],
+                    "choice1": ["Các xe dừng lại."],
+                    "choice2": ["Các xe tăng tốc."],
+                },
+                "metadata": {"question": "effect"},
+                "label": "1",
+            },
+            "NLR_CAUSAL_REASONING",
+            1,
+        )
+        self.assertEqual(
+            columnar_sample.question,
+            "Theo tiền đề, sự việc nào có khả năng xảy ra tiếp theo?",
+        )
+        self.assertEqual(columnar_sample.answer_key, "B")
 
         qa_sample = loader._to_sample(
             {

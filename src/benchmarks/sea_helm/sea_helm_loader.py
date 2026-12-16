@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from src.benchmarks.core.benchmark_loader import (
     BenchmarkLoader,
@@ -27,7 +27,10 @@ class SeaHelmLoader(BenchmarkLoader):
         selection: BenchmarkSelection,
     ) -> list[BenchmarkSample]:
         if selection.split != "test":
-            raise ValueError("SEA-HELM loaders currently use the Vietnamese vi split.")
+            raise ValueError(
+                "SEA-HELM uses the Hugging Face config 'vi' and split 'eval'; "
+                "pass --benchmark-split test."
+            )
         if selection.subset not in _DATASETS:
             raise ValueError(
                 "SEA_HELM requires --benchmark-subset with one of: "
@@ -58,18 +61,42 @@ class SeaHelmLoader(BenchmarkLoader):
         index: int,
     ) -> BenchmarkSample:
         if subset == "NLR_CAUSAL_REASONING":
-            premise = first_text(row, "premise", "context")
-            cause_or_effect = str(row.get("question", "")).strip().casefold()
-            question = (
-                "Theo tiền đề, nguyên nhân nào dẫn đến sự việc này?"
-                if cause_or_effect == "cause"
-                else "Theo tiền đề, sự việc nào có khả năng xảy ra tiếp theo?"
-            )
+            prompts = self._nested_mapping(row.get("prompts"), "prompts")
+            premise = first_text(prompts, "premise", "context")
+            translated_question = prompts.get("question_translated")
+            if isinstance(translated_question, str) and translated_question.strip():
+                question = translated_question.strip()
+            else:
+                metadata = row.get("metadata")
+                question_type = (
+                    metadata.get("question")
+                    if isinstance(metadata, Mapping)
+                    else row.get("question")
+                )
+                cause_or_effect = (
+                    str(question_type).strip().casefold()
+                    if question_type is not None
+                    else ""
+                )
+                if cause_or_effect == "cause":
+                    question = "Theo tiền đề, nguyên nhân nào dẫn đến sự việc này?"
+                elif cause_or_effect == "effect":
+                    question = "Theo tiền đề, sự việc nào có khả năng xảy ra tiếp theo?"
+                else:
+                    raise ValueError(
+                        "SEA-HELM NLR causal row has an unsupported question type: "
+                        f"{question_type!r}"
+                    )
+
             options = normalize_options(
-                [row.get("choice1", ""), row.get("choice2", "")]
+                [prompts.get("choice1", ""), prompts.get("choice2", "")]
             )
             label = row.get("label", row.get("answer"))
             answer_key = self._zero_based_choice(label, options)
+            if label is not None and answer_key is None:
+                raise ValueError(
+                    f"SEA-HELM NLR causal row has an unsupported label: {label!r}"
+                )
             return BenchmarkSample(
                 sample_id=self._sample_id(row, index),
                 question=question,
@@ -111,6 +138,29 @@ class SeaHelmLoader(BenchmarkLoader):
         )
 
     @staticmethod
+    def _nested_mapping(value: object, field_name: str) -> Mapping[str, object]:
+        if isinstance(value, Mapping):
+            fields = dict(value)
+        elif (
+            isinstance(value, Sequence)
+            and not isinstance(value, (str, bytes))
+            and value
+            and isinstance(value[0], Mapping)
+        ):
+            fields = dict(value[0])
+        else:
+            raise ValueError(
+                f"SEA-HELM row field {field_name!r} must contain a mapping."
+            )
+
+        for key, item in fields.items():
+            if isinstance(item, Sequence) and not isinstance(item, (str, bytes)):
+                if not item:
+                    raise ValueError(f"SEA-HELM {field_name}.{key} must not be empty.")
+                fields[key] = item[0]
+        return fields
+
+    @staticmethod
     def _sample_id(row: Mapping[str, object], index: int) -> str:
         return str(row.get("id", row.get("idx", index)))
 
@@ -123,7 +173,15 @@ class SeaHelmLoader(BenchmarkLoader):
             if 0 <= index < len(options):
                 return sorted(options)[index]
         text = str(value).strip().upper() if value is not None else ""
-        return text if text in options else None
+        if text in options:
+            return text
+        choice_aliases = {"CHOICE1": "A", "CHOICE2": "B"}
+        if text in choice_aliases and choice_aliases[text] in options:
+            return choice_aliases[text]
+        for key, option in options.items():
+            if text == option.strip().upper():
+                return key
+        return None
 
     @staticmethod
     def _one_based_choice(value: object, options: dict[str, str]) -> str | None:
