@@ -159,6 +159,53 @@ class BenchmarkSupportTests(unittest.TestCase):
         self.assertEqual(qa_sample.context, "A passage.")
         self.assertEqual(qa_sample.answer_key, "A. Writer")
 
+    def test_sea_helm_nested_belebele_and_qa_rows(self) -> None:
+        loader = SeaHelmLoader()
+        belebele_sample = loader._to_sample(
+            {
+                "id": "belebele-1",
+                "prompts": [
+                    {
+                        "text": "Một đoạn văn đọc hiểu.",
+                        "question": "Nhân vật đang đi đâu?",
+                        "choice1": "Đến trường.",
+                        "choice2": "Về nhà.",
+                        "choice3": "Ra chợ.",
+                        "choice4": "Đến công viên.",
+                    }
+                ],
+                "label": "choice3",
+            },
+            "NLU_BELEBELE_MCQA",
+            0,
+        )
+        self.assertEqual(belebele_sample.question, "Nhân vật đang đi đâu?")
+        self.assertEqual(belebele_sample.context, "Một đoạn văn đọc hiểu.")
+        self.assertEqual(belebele_sample.options["C"], "Ra chợ.")
+        self.assertEqual(belebele_sample.answer_key, "C")
+        self.assertEqual(
+            SeaHelmLoader._one_based_choice("3", belebele_sample.options),
+            "C",
+        )
+
+        qa_sample = loader._to_sample(
+            {
+                "id": "sea-qa-1",
+                "prompts": [
+                    {
+                        "text": "Đoạn văn nói về một nhân vật.",
+                        "question": "Nhân vật được nhắc đến là ai?",
+                    }
+                ],
+                "label": ["Nguyễn An"],
+            },
+            "NLU_QUESTION_ANSWERING",
+            0,
+        )
+        self.assertEqual(qa_sample.question, "Nhân vật được nhắc đến là ai?")
+        self.assertEqual(qa_sample.context, "Đoạn văn nói về một nhân vật.")
+        self.assertEqual(qa_sample.answer_key, "Nguyễn An")
+
     def test_extractors_support_letter_and_short_answer_outputs(self) -> None:
         choice_extractor = MultipleChoiceAnswerExtractor(
             {"A", "B", "C", "D"},

@@ -105,14 +105,20 @@ class SeaHelmLoader(BenchmarkLoader):
                 answer_key=answer_key,
             )
 
-        question = first_text(row, "question", "query")
-        context = flatten_context(
-            row.get("passage", row.get("context", row.get("paragraph")))
-        )
-
         if subset == "NLU_BELEBELE_MCQA":
+            prompts = self._row_prompts(row)
+            question = first_text(prompts, "question", "query")
+            context = flatten_context(
+                prompts.get(
+                    "text",
+                    prompts.get("passage", row.get("context", row.get("paragraph"))),
+                )
+            )
             option_values = [
-                row.get(f"answer{number}", row.get(f"option{number}", ""))
+                prompts.get(
+                    f"choice{number}",
+                    row.get(f"answer{number}", row.get(f"option{number}", "")),
+                )
                 for number in range(1, 5)
             ]
             options = normalize_options(option_values)
@@ -121,6 +127,11 @@ class SeaHelmLoader(BenchmarkLoader):
                 row.get("answer_key", row.get("label", row.get("answer"))),
             )
             answer_key = self._one_based_choice(label, options)
+            if label is not None and answer_key is None:
+                raise ValueError(
+                    "SEA-HELM Belebele row has an unsupported label: "
+                    f"{label!r}"
+                )
             return BenchmarkSample(
                 sample_id=self._sample_id(row, index),
                 question=question,
@@ -129,13 +140,28 @@ class SeaHelmLoader(BenchmarkLoader):
                 answer_key=answer_key,
             )
 
+        prompts = self._row_prompts(row)
+        question = first_text(prompts, "question", "query")
+        context = flatten_context(
+            prompts.get(
+                "text",
+                row.get("passage", row.get("context", row.get("paragraph"))),
+            )
+        )
         return BenchmarkSample(
             sample_id=self._sample_id(row, index),
             question=question,
             context=context,
             options={},
-            answer_key=answer_text(row.get("answers", row.get("answer"))),
+            answer_key=answer_text(
+                row.get("label", row.get("answers", row.get("answer")))
+            ),
         )
+
+    def _row_prompts(self, row: Mapping[str, object]) -> Mapping[str, object]:
+        if "prompts" in row:
+            return self._nested_mapping(row.get("prompts"), "prompts")
+        return row
 
     @staticmethod
     def _nested_mapping(value: object, field_name: str) -> Mapping[str, object]:
@@ -182,6 +208,7 @@ class SeaHelmLoader(BenchmarkLoader):
             if text == option.strip().upper():
                 return key
         return None
+        return None
 
     @staticmethod
     def _one_based_choice(value: object, options: dict[str, str]) -> str | None:
@@ -192,4 +219,14 @@ class SeaHelmLoader(BenchmarkLoader):
             if 0 <= index < len(options):
                 return sorted(options)[index]
         text = str(value).strip().upper() if value is not None else ""
-        return text if text in options else None
+        if text in options:
+            return text
+        if text.startswith("CHOICE") and text[6:].isdigit():
+            index = int(text[6:]) - 1
+            keys = sorted(options)
+            if 0 <= index < len(keys):
+                return keys[index]
+        for key, option in options.items():
+            if text == option.strip().upper():
+                return key
+        return None
