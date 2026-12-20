@@ -5,6 +5,7 @@ from src.pipeline.cli.argument_parser import build_argument_parser
 from src.pipeline.cli.config_builder import build_pipeline_and_execution_options
 from src.pipeline.orchestration.benchmark_cache import BenchmarkCache
 from src.pipeline.orchestration.experiment_orchestrator import ExperimentOrchestrator
+from src.pipeline.orchestration.manifest import compute_source_fingerprint
 from src.pipeline.orchestration.model_cache import ModelCache
 from src.pipeline.orchestration.run_naming import build_run_name
 
@@ -25,7 +26,7 @@ def run_cli(argv: list[str]) -> None:
     run_dir = (
         options.run_dir
         if options.run_dir is not None
-        else options.output_root / build_run_name(config)
+        else options.output_root / build_run_name(config, compute_source_fingerprint())
     )
 
     model_cache = ModelCache(cache_dir=options.model_cache_dir)
@@ -40,6 +41,7 @@ def run_cli(argv: list[str]) -> None:
             config=config,
             run_dir=run_dir,
             limit=options.limit,
+            rescore_only=options.rescore_only,
         )
     finally:
         model_cache.clear()

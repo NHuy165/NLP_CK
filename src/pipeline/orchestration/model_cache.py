@@ -11,7 +11,7 @@ from src.pipeline.config.modules.enums import ModelName, QuantizationMode
 from src.pipeline.config.modules.model_config import ModelConfig
 from src.pipeline.factories.model_factory import build_data_ops, build_model
 
-ModelCacheKey = tuple[ModelName, str, str, QuantizationMode]
+ModelCacheKey = tuple[ModelName, str, str, QuantizationMode, str | None]
 
 
 class ModelCache:
@@ -58,4 +58,5 @@ class ModelCache:
             config.model_dtype,
             config.device_map,
             config.quantization,
+            config.model_revision,
         )

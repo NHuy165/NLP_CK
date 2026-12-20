@@ -12,6 +12,12 @@ class BenchmarkCache:
         self._samples_by_benchmark: dict[
             tuple[BenchmarkName, BenchmarkSelection], list[BenchmarkSample]
         ] = {}
+        self._dataset_revisions: dict[
+            tuple[BenchmarkName, BenchmarkSelection], str | None
+        ] = {}
+        self._dataset_identities: dict[
+            tuple[BenchmarkName, BenchmarkSelection], dict[str, str | None]
+        ] = {}
 
     def get_samples(
         self,
@@ -19,8 +25,8 @@ class BenchmarkCache:
         limit: int | None,
         selection: BenchmarkSelection = BenchmarkSelection(),
     ) -> list[BenchmarkSample]:
-        if limit is not None:
-            assert limit >= 1
+        if limit is not None and limit <= 0:
+            raise ValueError("limit must be at least 1 when provided.")
 
         cache_key = (benchmark_name, selection)
         if cache_key not in self._samples_by_benchmark:
@@ -30,11 +36,26 @@ class BenchmarkCache:
                 cache_dir=self._cache_dir,
                 selection=selection,
             )
+            revision = getattr(loader, "dataset_revision", None)
+            if revision is None:
+                revision = getattr(loader, "revision", None)
+            self._dataset_revisions[cache_key] = (
+                str(revision) if revision is not None else None
+            )
 
         all_samples = self._samples_by_benchmark[cache_key]
         if limit is None:
             return list(all_samples)
         return all_samples[:limit]
 
+    def get_dataset_revision(
+        self,
+        benchmark_name: BenchmarkName,
+        selection: BenchmarkSelection = BenchmarkSelection(),
+    ) -> str | None:
+        """Return a loader-exposed revision, if the loader provides one."""
+        return self._dataset_revisions.get((benchmark_name, selection))
+
     def clear(self) -> None:
         self._samples_by_benchmark.clear()
+        self._dataset_revisions.clear()
