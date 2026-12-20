@@ -1,0 +1,7 @@
+# Kaggle: deliberately do NOT list torch, torchvision, a CUDA index, or use --upgrade.
+# This preserves the PyTorch/CUDA build supplied by the selected Kaggle image.
+transformers==4.56.2
+accelerate==1.10.1
+datasets==3.6.0
+tqdm==4.67.1
+pytest==8.4.2

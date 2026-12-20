@@ -4,6 +4,7 @@ from src.data_payload.torch_data_payload import TorchDataPayload
 from src.domain.interfaces.data_payload import DataPayload
 from src.outbound_adapters.models.huggingface_causal_lm_base import (
     HuggingFaceCausalLMBase,
+    MaxMemory,
 )
 
 
@@ -16,6 +17,8 @@ class DeepSeekR1DistillQwenModel(HuggingFaceCausalLMBase):
         load_in_8bit: bool,
         load_in_4bit: bool,
         cache_dir: str | None,
+        model_revision: str | None = None,
+        max_memory: MaxMemory | None = None,
     ) -> None:
         super().__init__(
             model_name_or_path=model_name_or_path,
@@ -24,6 +27,8 @@ class DeepSeekR1DistillQwenModel(HuggingFaceCausalLMBase):
             load_in_8bit=load_in_8bit,
             load_in_4bit=load_in_4bit,
             cache_dir=cache_dir,
+            model_revision=model_revision,
+            max_memory=max_memory,
         )
         assert getattr(self.tokenizer, "chat_template", None) is not None
 

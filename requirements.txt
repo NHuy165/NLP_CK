@@ -1,7 +1,11 @@
+# Tested direct-dependency pins for a local CUDA 12.4 environment (Python 3.10+).
+# Install PyTorch first if you need a different CUDA/CPU build.
 --extra-index-url https://download.pytorch.org/whl/cu124
-torch>=2.5.0
-transformers>=4.51.0
-accelerate>=1.0.0
-datasets>=3.0.0
-tqdm>=4.66.0
-pytest>=8.0.0
+torch==2.6.0
+# API floor: 4.56.0 provides from_pretrained(dtype=..., use_kernels=...).
+# The repository tests run with the exact tested version below.
+transformers==4.56.2
+accelerate==1.10.1
+datasets==3.6.0
+tqdm==4.67.1
+pytest==8.4.2
