@@ -14,7 +14,9 @@ def build_inference_engine(
     data_ops: DataOpsOutboundPort,
     config: PipelineConfig,
 ) -> InferenceEngine:
-    set_random_seed(config.generation.seed)
+    set_random_seed(
+        config.generation.seed, deterministic=config.generation.deterministic
+    )
     policy = build_switching_policy(model, data_ops, config)
     latent_stepper = build_latent_stepper(model, data_ops, config)
     return InferenceEngine(

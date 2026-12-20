@@ -9,6 +9,7 @@ from src.evaluation.benchmark_summary import (
     BenchmarkSummary,
     aggregate_benchmark_summary,
 )
+from src.evaluation.rescore import rescore_sample_result
 from src.evaluation.sample_result import SampleResult
 
 
@@ -23,6 +24,7 @@ class BenchmarkRunner:
         max_candidate_tokens: int,
         cumulative_prob_threshold: float,
         seed_sample_fn: Callable[[str], None] | None = None,
+        min_p: float = 0.0,
     ) -> None:
         self.engine = engine
         self.prompt_formatter = prompt_formatter
@@ -31,6 +33,7 @@ class BenchmarkRunner:
         self.temperature = temperature
         self.max_candidate_tokens = max_candidate_tokens
         self.cumulative_prob_threshold = cumulative_prob_threshold
+        self.min_p = min_p
         self.seed_sample_fn = seed_sample_fn
 
     def run(
@@ -59,21 +62,19 @@ class BenchmarkRunner:
             temperature=self.temperature,
             max_candidate_tokens=self.max_candidate_tokens,
             cumulative_prob_threshold=self.cumulative_prob_threshold,
+            min_p=self.min_p,
         )
 
         start_time = time.perf_counter()
         output = self.engine.generate(generation_input)
         elapsed_seconds = time.perf_counter() - start_time
 
-        predicted_answer = self.extractor.extract(output.answer_segment)
-        gold_answer = sample.answer_key.strip().upper()
-        is_correct = predicted_answer == gold_answer
-
-        return SampleResult(
+        answer_segment = output.answer_segment or output.text
+        result = SampleResult(
             sample_id=sample.sample_id,
-            gold_answer=gold_answer,
-            predicted_answer=predicted_answer,
-            is_correct=is_correct,
+            gold_answer=sample.answer_key,
+            predicted_answer=None,
+            is_correct=None,
             explicit_tokens=output.explicit_tokens,
             explicit_steps=output.explicit_steps,
             latent_steps=output.latent_steps,
@@ -83,4 +84,7 @@ class BenchmarkRunner:
             avg_explicit_entropy=output.avg_explicit_entropy,
             elapsed_seconds=elapsed_seconds,
             generated_text=output.text,
+            answer_segment=answer_segment,
+            stop_reason=str(getattr(output, "stop_reason", "UNKNOWN") or "UNKNOWN"),
         )
+        return rescore_sample_result(result, sample, self.extractor)

@@ -11,6 +11,7 @@ class DataOpsOutboundPort(ABC):
         temperature: float,
         max_candidate_tokens: int,
         cumulative_prob_threshold: float,
+        min_p: float = 0.0,
     ) -> int:
         """
         Nhận vào logits, đổi logits thành probabilities và bốc thăm ra 1 ID dựa vào probabilities.
@@ -26,6 +27,16 @@ class DataOpsOutboundPort(ABC):
         """
         Nhận vào logits, đổi logits thành probabilities và tính entropy.
         """
+        pass
+
+    @abstractmethod
+    def compute_categorical_kl(
+        self,
+        input_logits: DataPayload,
+        output_logits: DataPayload,
+        temperature: float,
+    ) -> float:
+        """Compute D_KL(softmax(input_logits/T) || softmax(output_logits/T))."""
         pass
 
     @abstractmethod

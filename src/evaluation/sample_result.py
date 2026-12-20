@@ -1,12 +1,12 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
 class SampleResult:
     sample_id: str
-    gold_answer: str
+    gold_answer: str | None
     predicted_answer: str | None
-    is_correct: bool
+    is_correct: bool | None
     explicit_tokens: int
     explicit_steps: int
     latent_steps: int
@@ -16,3 +16,6 @@ class SampleResult:
     avg_explicit_entropy: float
     elapsed_seconds: float
     generated_text: str
+    metric_scores: dict[str, float] = field(default_factory=dict)
+    answer_segment: str = ""
+    stop_reason: str = "UNKNOWN"

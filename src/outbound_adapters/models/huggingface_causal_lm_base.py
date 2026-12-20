@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from collections.abc import Mapping
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -7,6 +8,10 @@ from transformers.cache_utils import Cache, DynamicCache
 from src.data_payload.torch_data_payload import TorchDataPayload
 from src.domain.interfaces.data_payload import DataPayload
 from src.domain.ports.outbound.model import ModelOutboundPort
+from src.outbound_adapters.models.revisions import validate_model_revision
+
+MaxMemory = Mapping[int | str, str | int]
+SUPPORTED_MODEL_DTYPES = frozenset({torch.float16, torch.bfloat16, torch.float32})
 
 
 class HuggingFaceCausalLMBase(ModelOutboundPort):
@@ -18,8 +23,22 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
         load_in_8bit: bool,
         load_in_4bit: bool,
         cache_dir: str | None,
+        model_revision: str | None = None,
+        max_memory: MaxMemory | None = None,
     ) -> None:
-        assert not (load_in_8bit and load_in_4bit)
+        if load_in_8bit and load_in_4bit:
+            raise ValueError("INT4 and INT8 quantization cannot be enabled together.")
+        if torch_dtype not in SUPPORTED_MODEL_DTYPES:
+            raise ValueError(
+                "torch_dtype must be torch.float16, torch.bfloat16, or torch.float32; "
+                f"got {torch_dtype!r}."
+            )
+        if model_revision is not None:
+            validate_model_revision(model_revision)
+        if max_memory is not None and not max_memory:
+            raise ValueError("max_memory must contain at least one device when provided.")
+
+        self.model_revision = model_revision
 
         quantization_config: BitsAndBytesConfig | None = None
         if load_in_8bit:
@@ -32,12 +51,15 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
 
         self.tokenizer = AutoTokenizer.from_pretrained(
             model_name_or_path,
+            revision=model_revision,
             cache_dir=cache_dir,
         )
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name_or_path,
+            revision=model_revision,
             dtype=torch_dtype,
             device_map=device_map,
+            max_memory=dict(max_memory) if max_memory is not None else None,
             use_kernels=False,
             quantization_config=quantization_config,
             cache_dir=cache_dir,
@@ -47,6 +69,7 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
         self.input_embeddings = self.model.get_input_embeddings()
         assert isinstance(self.input_embeddings.weight, torch.Tensor)
         self.input_device: torch.device = self.input_embeddings.weight.device
+        self._embedding_token_inv_norm: torch.Tensor | None = None
 
         self.stop_token_ids = self._collect_stop_token_ids()
 
@@ -67,6 +90,49 @@ class HuggingFaceCausalLMBase(ModelOutboundPort):
 
         assert isinstance(embeds, torch.Tensor)
         return TorchDataPayload(data=embeds)
+
+    def project_embedding_to_vocabulary(
+        self, embedding: DataPayload
+    ) -> DataPayload:
+        """Return cosine similarities between an embedding and every token embedding.
+
+        Cross-Thinking uses these scores as unnormalised vocabulary logits for a
+        probability distribution over token identities.  Computation occurs in
+        the embedding weight dtype to avoid copying the full vocabulary matrix
+        in float32; returned scores are always float32 for stable KL.
+        """
+        if not isinstance(embedding, TorchDataPayload):
+            raise ValueError("embedding must be a TorchDataPayload.")
+        vector = embedding.as_tensor().reshape(-1)
+        weight = self.input_embeddings.weight
+        if vector.numel() != weight.shape[-1]:
+            raise ValueError(
+                "Embedding dimension does not match the input embedding matrix."
+            )
+        vector_on_weight_device = vector.to(device=weight.device, dtype=weight.dtype)
+        with torch.no_grad():
+            if (
+                self._embedding_token_inv_norm is None
+                or self._embedding_token_inv_norm.device != weight.device
+            ):
+                token_norms = torch.linalg.vector_norm(
+                    weight.detach(),
+                    dim=-1,
+                    dtype=torch.float32,
+                )
+                self._embedding_token_inv_norm = torch.reciprocal(
+                    token_norms.clamp_min(torch.finfo(torch.float32).tiny)
+                )
+            similarities = torch.matmul(weight.detach(), vector_on_weight_device)
+            vector_norm = torch.linalg.vector_norm(
+                vector.float(),
+            ).clamp_min(torch.finfo(torch.float32).tiny)
+            cosine = (
+                similarities.float()
+                * self._embedding_token_inv_norm.to(weight.device)
+                / vector_norm.to(weight.device)
+            ).detach()
+        return TorchDataPayload(data=cosine.to(device=self.input_device))
 
     def forward_tokens(
         self, token_ids: DataPayload, past_context: DataPayload | None = None
