@@ -1,3 +1,4 @@
+import hashlib
 import json
 from collections.abc import Mapping
 from pathlib import Path
@@ -11,6 +12,9 @@ from src.benchmarks.core.row_utils import first_text, normalize_options
 
 
 class VMLULoader(BenchmarkLoader):
+    dataset_id = "VMLU/vmlu_mqa_v1.5"
+    dataset_revision = "release-v1.5"
+
     def load(
         self,
         limit: int | None,
@@ -29,6 +33,10 @@ class VMLULoader(BenchmarkLoader):
             raise FileNotFoundError(
                 f"VMLU split {selection.split!r} was not found: {dataset_path}"
             )
+        self.dataset_id = f"VMLU/vmlu_mqa_v1.5/{selection.split}.jsonl"
+        self.dataset_revision = "sha256:" + hashlib.sha256(
+            dataset_path.read_bytes()
+        ).hexdigest()
 
         samples: list[BenchmarkSample] = []
         with dataset_path.open("r", encoding="utf-8-sig") as file:

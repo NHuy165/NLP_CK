@@ -9,7 +9,9 @@ from src.benchmarks.core.benchmark_loader import BenchmarkSelection
 from src.benchmarks.core.format_prompt import (
     format_benchmark_prompt,
     format_multiple_choice_prompt,
+    format_multiple_choice_prompt_direct,
     format_vietnamese_benchmark_prompt,
+    format_vietnamese_benchmark_prompt_cot,
 )
 from src.benchmarks.core.row_utils import normalize_options
 from src.benchmarks.sea_helm.sea_helm_loader import SeaHelmLoader
@@ -19,13 +21,14 @@ from src.evaluation.benchmark_runner import BenchmarkRunner
 from src.evaluation.multiple_choice_answer_extractor import (
     MultipleChoiceAnswerExtractor,
 )
+from src.evaluation.numeric_answer_extractor import NumericAnswerExtractor
 from src.evaluation.sample_result import SampleResult
 from src.evaluation.short_answer_extractor import ShortAnswerExtractor
 from src.benchmarks.vbench.vbench_loader import VBenchLoader
 from src.benchmarks.vmlu.vmlu_loader import VMLULoader
 from src.pipeline.cli.argument_parser import build_argument_parser
 from src.pipeline.cli.config_builder import build_pipeline_and_execution_options
-from src.pipeline.config.modules.enums import BenchmarkName
+from src.pipeline.config.modules.enums import BenchmarkName, PolicyName, PromptMode
 from src.pipeline.factories.benchmark_factory import build_prompt_formatter
 from src.pipeline.orchestration.result_store import ResultStore
 
@@ -61,11 +64,16 @@ def _result(
 class BenchmarkSupportTests(unittest.TestCase):
     def test_vbench_filters_type_domain_and_omits_agent_rows(self) -> None:
         loader = VBenchLoader()
-        first_short = loader.load(
-            limit=1,
-            cache_dir=None,
-            selection=BenchmarkSelection(question_type="short_answer"),
-        )
+        with self.assertWarnsRegex(UserWarning, "TEXT-ONLY[\\s\\S]*1,000"):
+            first_short = loader.load(
+                limit=1,
+                cache_dir=None,
+                selection=BenchmarkSelection(question_type="short_answer"),
+            )
+        self.assertIn("TEXT", loader.submission_name.upper())
+        self.assertEqual(loader.submission_metadata["scope"], "TEXT_ONLY")
+        self.assertEqual(loader.submission_metadata["excluded_agent_rows"], 1000)
+        self.assertFalse(loader.submission_metadata["full_vbench"])
         self.assertEqual(first_short[0].options, {})
         self.assertEqual(first_short[0].submission_id, 1)
         self.assertIsNone(first_short[0].answer_key)
@@ -222,7 +230,9 @@ class BenchmarkSupportTests(unittest.TestCase):
             short_extractor.extract(r"reasoning \boxed{\frac{1}{2}}"),
             r"\frac{1}{2}",
         )
-        self.assertTrue(short_extractor.is_correct("1,000", "1000"))
+        numeric_extractor = NumericAnswerExtractor("</think>")
+        self.assertTrue(numeric_extractor.is_correct("1,000", "1000"))
+        self.assertFalse(short_extractor.is_correct("1,000", "1000"))
 
     def test_context_is_included_in_prompt(self) -> None:
         sample = BenchmarkSample(
@@ -256,6 +266,14 @@ class BenchmarkSupportTests(unittest.TestCase):
         self.assertIn("Reason step by step", english_prompt)
         self.assertIs(
             build_prompt_formatter(BenchmarkName.MED_QA),
+            format_multiple_choice_prompt_direct,
+        )
+        self.assertIs(
+            build_prompt_formatter(
+                BenchmarkName.MED_QA,
+                PromptMode.AUTO,
+                PolicyName.PURE_EXPLICIT,
+            ),
             format_multiple_choice_prompt,
         )
         for benchmark in (
@@ -270,6 +288,14 @@ class BenchmarkSupportTests(unittest.TestCase):
                 build_prompt_formatter(benchmark),
                 format_vietnamese_benchmark_prompt,
             )
+            self.assertIs(
+                build_prompt_formatter(
+                    benchmark,
+                    PromptMode.AUTO,
+                    PolicyName.PURE_EXPLICIT,
+                ),
+                format_vietnamese_benchmark_prompt_cot,
+            )
 
         short_sample = BenchmarkSample(
             sample_id="short-1",
@@ -278,9 +304,14 @@ class BenchmarkSupportTests(unittest.TestCase):
             answer_key=None,
         )
         short_prompt = format_vietnamese_benchmark_prompt(short_sample)
-        self.assertIn("tối đa một câu", short_prompt)
+        self.assertNotIn("tối đa một câu", short_prompt)
         self.assertIn("không trình bày suy luận", short_prompt)
         self.assertNotIn("suy nghĩ từng bước", short_prompt)
+        cot_prompt = format_vietnamese_benchmark_prompt_cot(short_sample)
+        self.assertIn("Suy luận từng bước trong phần suy nghĩ nội bộ", cot_prompt)
+        self.assertNotIn("</think>", cot_prompt)
+        self.assertIn("chỉ xuất đáp án cuối cùng", cot_prompt)
+        self.assertIn("\\boxed{}", cot_prompt)
 
     def test_vbench_hatespeech_prompt_marks_the_statement_for_evaluation(self) -> None:
         sample = BenchmarkSample(
@@ -415,11 +446,20 @@ class BenchmarkSupportTests(unittest.TestCase):
                 [_result("internal-vbench-1", None, "A")],
             )
             record = json.loads(
-                (Path(temporary_directory) / "submission.jsonl")
+                (Path(temporary_directory) / "vbench_text_submission.jsonl")
                 .read_text(encoding="utf-8")
                 .splitlines()[0]
             )
             self.assertEqual(record, {"id": 8138, "answer": "A"})
+            metadata = json.loads(
+                (Path(temporary_directory) / "submission_metadata.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(metadata["scope"], "TEXT_ONLY")
+            self.assertFalse(metadata["full_vbench"])
+            self.assertEqual(metadata["excluded_agent_rows"], 1000)
+            self.assertEqual(metadata["generated_rows"], 1)
 
             samples[0] = BenchmarkSample(
                 sample_id="internal-vmlu-1",

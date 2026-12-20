@@ -13,6 +13,18 @@ class BenchmarkSelection:
 
 
 class BenchmarkLoader(ABC):
+    dataset_id: str = "unknown"
+    dataset_revision: str = "unknown"
+    submission_name: str = "submission"
+    submission_metadata: dict[str, object] = {}
+
+    def dataset_identity(self) -> dict[str, str]:
+        """Return immutable source information for evaluation manifests."""
+        return {
+            "id": self.dataset_id,
+            "revision": self.dataset_revision,
+        }
+
     @abstractmethod
     def load(
         self,

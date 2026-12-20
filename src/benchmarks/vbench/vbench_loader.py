@@ -1,4 +1,6 @@
+import hashlib
 import json
+import warnings
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -11,6 +13,20 @@ from src.benchmarks.core.row_utils import first_text, normalize_options
 
 
 class VBenchLoader(BenchmarkLoader):
+    """Loader for the text-question subset, never the full VBench benchmark."""
+
+    dataset_id = "VBench/public-test.jsonl"
+    dataset_revision = "local-public-test"
+    excluded_agent_rows = 1000
+    submission_name = "vbench_text_submission.jsonl"
+    submission_metadata = {
+        "benchmark": "VBENCH_TEXT",
+        "scope": "TEXT_ONLY",
+        "excluded_agent_rows": excluded_agent_rows,
+        "full_vbench": False,
+    }
+    coverage_metadata = submission_metadata
+
     def load(
         self,
         limit: int | None,
@@ -26,6 +42,13 @@ class VBenchLoader(BenchmarkLoader):
             )
         if selection.question_type not in (None, "multiple_choice", "short_answer"):
             raise ValueError(f"Unsupported VBench question type: {selection.question_type}")
+        warnings.warn(
+            "VBench TEXT-ONLY scope: the bundled public-test file contains "
+            "1,000 agent/function-calling rows, all excluded from generation, "
+            "metrics, and submission coverage. This is not a full VBench result.",
+            UserWarning,
+            stacklevel=2,
+        )
 
         dataset_path = (
             Path(__file__).resolve().parents[3]
@@ -35,6 +58,9 @@ class VBenchLoader(BenchmarkLoader):
         )
         if not dataset_path.is_file():
             raise FileNotFoundError(f"VBench dataset file was not found: {dataset_path}")
+        self.dataset_revision = "sha256:" + hashlib.sha256(
+            dataset_path.read_bytes()
+        ).hexdigest()
 
         samples: list[BenchmarkSample] = []
         with dataset_path.open("r", encoding="utf-8-sig") as file:

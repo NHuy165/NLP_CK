@@ -13,6 +13,10 @@ from src.benchmarks.core.row_utils import (
 
 
 class VIMQALoader(BenchmarkLoader):
+    # Resolved from https://huggingface.co/api/datasets/nguyenlab/vimqa.
+    dataset_id = "nguyenlab/vimqa"
+    dataset_revision = "90a62d96d6577fab170198fd2706f31a50524cac"
+
     def load(
         self,
         limit: int | None,
@@ -26,6 +30,7 @@ class VIMQALoader(BenchmarkLoader):
             "default",
             split=selection.split,
             cache_dir=cache_dir,
+            revision=self.dataset_revision,
         )
         samples: list[BenchmarkSample] = []
         for index, row in enumerate(dataset):

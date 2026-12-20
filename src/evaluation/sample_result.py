@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -16,3 +16,6 @@ class SampleResult:
     avg_explicit_entropy: float
     elapsed_seconds: float
     generated_text: str
+    metric_scores: dict[str, float] = field(default_factory=dict)
+    answer_segment: str = ""
+    stop_reason: str = "UNKNOWN"

@@ -17,9 +17,17 @@ _DATASETS = {
     "NLU_BELEBELE_MCQA": "aisingapore/NLU-Belebele-MCQA",
     "NLU_QUESTION_ANSWERING": "aisingapore/NLU-Question-Answering",
 }
+# Resolved from each public Hugging Face dataset API (gated: auto).
+_DATASET_REVISIONS = {
+    "NLR_CAUSAL_REASONING": "24ec54e10ab51972b545c0caf336099a85e3a6b3",
+    "NLU_BELEBELE_MCQA": "b34c4cecaa391f163837d5b0499b8185bc4ef9a6",
+    "NLU_QUESTION_ANSWERING": "93c21c404ac2525fb9ff904093fe83a9450ee74f",
+}
 
 
 class SeaHelmLoader(BenchmarkLoader):
+    dataset_revisions = _DATASET_REVISIONS
+    dataset_revision = "subset-specific"
     def load(
         self,
         limit: int | None,
@@ -39,11 +47,14 @@ class SeaHelmLoader(BenchmarkLoader):
 
         from datasets import load_dataset
 
+        self.dataset_id = _DATASETS[selection.subset]
+        self.dataset_revision = _DATASET_REVISIONS[selection.subset]
         dataset = load_dataset(
-            _DATASETS[selection.subset],
+            self.dataset_id,
             "vi",
             split="eval",
             cache_dir=cache_dir,
+            revision=self.dataset_revision,
         )
         samples: list[BenchmarkSample] = []
         for index, row in enumerate(dataset):
