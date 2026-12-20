@@ -17,8 +17,10 @@ class SignalMixingStepper(LatentStepperOutboundPort):
         initial_latent_mix_ratio: float,
         initial_explicit_mix_ratio: float,
     ) -> None:
-        assert 0.0 <= initial_latent_mix_ratio <= 1.0
-        assert 0.0 <= initial_explicit_mix_ratio <= 1.0
+        if not 0.0 <= initial_latent_mix_ratio <= 1.0:
+            raise ValueError("initial_latent_mix_ratio must be in [0, 1].")
+        if not 0.0 <= initial_explicit_mix_ratio <= 1.0:
+            raise ValueError("initial_explicit_mix_ratio must be in [0, 1].")
 
         self.base_stepper = base_stepper
         self.model = model
@@ -30,6 +32,14 @@ class SignalMixingStepper(LatentStepperOutboundPort):
         think_end_payload = self.data_ops.tokens_to_payload([think_end_token_id])
         self.think_start_embed = self.model.embed_tokens(think_start_payload)
         self.think_end_embed = self.model.embed_tokens(think_end_payload)
+
+    @property
+    def last_representative_token_id(self) -> int | None:
+        return getattr(self.base_stepper, "last_representative_token_id", None)
+
+    @property
+    def representative_token_ids(self) -> list[int]:
+        return getattr(self.base_stepper, "representative_token_ids", [])
 
     def reset(self) -> None:
         self.base_stepper.reset()
@@ -72,4 +82,6 @@ class SignalMixingStepper(LatentStepperOutboundPort):
     def _compute_scheduled_ratio(
         self, initial_ratio: float, step: int, max_steps: int
     ) -> float:
+        if max_steps < 1:
+            raise ValueError("max_steps must be at least 1.")
         return initial_ratio + (1.0 - initial_ratio) * (step / max_steps)

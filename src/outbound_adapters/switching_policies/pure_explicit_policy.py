@@ -12,8 +12,10 @@ class PureExplicitPolicy(SwitchingPolicyOutboundPort):
         forced_answer_token_limit: int,
         think_end_token_id: int | None,
     ) -> None:
-        assert forced_answer_token_limit >= 1
+        if forced_answer_token_limit < 1:
+            raise ValueError("forced_answer_token_limit must be at least 1.")
         self.inject_token_ids = list(inject_token_ids)
+        self.forced_answer_token_limit = forced_answer_token_limit
         self.think_end_token_id = think_end_token_id
         self.reserved_steps = (
             len(self.inject_token_ids) + forced_answer_token_limit
@@ -28,7 +30,8 @@ class PureExplicitPolicy(SwitchingPolicyOutboundPort):
         self.has_exited_thinking = False
 
     def decide(self, state: StepState) -> PolicyDecision:
-        assert self.reserved_steps < state.max_steps
+        if self.reserved_steps >= state.max_steps:
+            raise ValueError("Forced-answer budget must be smaller than max_steps.")
 
         if (
             self.think_end_token_id is not None
@@ -48,6 +51,10 @@ class PureExplicitPolicy(SwitchingPolicyOutboundPort):
                 mode=ThinkingMode.EXPLICIT,
                 action=StepAction.INJECT_TOKENS,
                 inject_token_ids=list(self.inject_token_ids),
+                metadata={
+                    "transition_reason": "BUDGET_FORCED_ANSWER",
+                    "answer_token_limit": self.forced_answer_token_limit,
+                },
             )
 
         return PolicyDecision(

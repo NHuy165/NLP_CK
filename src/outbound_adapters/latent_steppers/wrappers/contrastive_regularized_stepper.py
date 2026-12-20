@@ -14,13 +14,23 @@ class ContrastiveRegularizedStepper(LatentStepperOutboundPort):
         max_candidate_tokens: int,
         temperature: float,
     ) -> None:
-        assert max_candidate_tokens >= 2
-        assert temperature > 0.0
+        if max_candidate_tokens < 2:
+            raise ValueError("Contrastive regularization requires at least two candidates.")
+        if temperature <= 0.0:
+            raise ValueError("temperature must be positive.")
         self.base_stepper = base_stepper
         self.model = model
         self.data_ops = data_ops
         self.max_candidate_tokens = max_candidate_tokens
         self.temperature = temperature
+
+    @property
+    def last_representative_token_id(self) -> int | None:
+        return getattr(self.base_stepper, "last_representative_token_id", None)
+
+    @property
+    def representative_token_ids(self) -> list[int]:
+        return getattr(self.base_stepper, "representative_token_ids", [])
 
     def reset(self) -> None:
         self.base_stepper.reset()
@@ -33,11 +43,15 @@ class ContrastiveRegularizedStepper(LatentStepperOutboundPort):
         )
         dominant_embedding = self.model.embed_tokens(dominant_token_payload)
 
-        normalized_entropy = self.data_ops.compute_normalized_candidate_entropy(
-            logits=state.logits,
-            max_candidate_tokens=self.max_candidate_tokens,
-            temperature=self.temperature,
-        )
+        # SeLaRPolicy stores the exact gate signal here. Reusing it prevents a
+        # second, differently filtered entropy computation in this wrapper.
+        normalized_entropy = state.normalized_entropy
+        if normalized_entropy is None:
+            normalized_entropy = self.data_ops.compute_normalized_candidate_entropy(
+                logits=state.logits,
+                max_candidate_tokens=self.max_candidate_tokens,
+                temperature=self.temperature,
+            )
         return self.data_ops.apply_contrastive_regularization(
             soft_embedding=base_embedding,
             dominant_embedding=dominant_embedding,

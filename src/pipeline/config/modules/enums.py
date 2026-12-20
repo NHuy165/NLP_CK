@@ -1,6 +1,17 @@
 from enum import Enum
 
 
+class ImplementationProfile(str, Enum):
+    PAPER = "PAPER"
+    OFFICIAL_SOURCE = "OFFICIAL_SOURCE"
+
+
+class PromptMode(str, Enum):
+    AUTO = "AUTO"
+    DIRECT = "DIRECT"
+    COT = "COT"
+
+
 class ModelName(str, Enum):
     DEEPSEEK_R1_DISTILL_QWEN_1_5B = "DEEPSEEK_R1_DISTILL_QWEN_1_5B"
     DEEPSEEK_R1_DISTILL_QWEN_7B = "DEEPSEEK_R1_DISTILL_QWEN_7B"
@@ -19,6 +30,7 @@ class PolicyName(str, Enum):
     SOFT_THINKING = "SOFT_THINKING"
     SWI_REASONING = "SWI_REASONING"
     SELAR = "SELAR"
+    CROSS_THINKING = "CROSS_THINKING"
 
 
 class LatentStepperName(str, Enum):

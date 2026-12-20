@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -12,3 +12,5 @@ class GenerationOutput:
     explicit_to_latent_switches: int
     avg_latent_entropy: float
     avg_explicit_entropy: float
+    stop_reason: str = "UNKNOWN"
+    latent_token_ids: list[int] = field(default_factory=list)

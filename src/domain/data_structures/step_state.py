@@ -15,6 +15,11 @@ class StepState:
     is_mode_switched: bool
     dwell_steps: int
     last_token_id: int | None
+    latent_representative_token_id: int | None = None
+    normalized_entropy: float | None = None
 
     def __post_init__(self) -> None:
-        assert self.current_mode is not None or self.step == 1
+        if self.current_mode is None and self.step != 1:
+            raise ValueError("current_mode is required after the first step.")
+        if self.normalized_entropy is not None and not 0.0 <= self.normalized_entropy <= 1.0:
+            raise ValueError("normalized_entropy must be in [0, 1].")
