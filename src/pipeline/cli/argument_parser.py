@@ -6,11 +6,16 @@ from typing import Any
 from src.pipeline.cli.enum_parser import format_enum_choices, make_enum_parser
 from src.pipeline.config.modules.enums import (
     BenchmarkName,
+    ImplementationProfile,
     LatentStepperName,
     ModelName,
     PolicyName,
+    PromptMode,
     QuantizationMode,
     StepperWrapperName,
+)
+from src.pipeline.config.modules.cross_thinking_policy_config import (
+    CrossThinkingPolicyConfig,
 )
 from src.pipeline.config.modules.forced_answer_config import ForcedAnswerConfig
 from src.pipeline.config.modules.generation_config import GenerationConfig
@@ -72,6 +77,30 @@ def _format_stepper_default(field_name: str, defaults: dict[str, Any]) -> str:
 
 def _add_core_arguments(parser: argparse.ArgumentParser) -> None:
     group = parser.add_argument_group("Core experiment selection")
+    group.add_argument(
+        "--implementation-profile",
+        type=make_enum_parser(ImplementationProfile),
+        default=None,
+        help=(
+            "Algorithm compatibility profile "
+            f"({format_enum_choices(ImplementationProfile)}; default: PAPER)."
+        ),
+    )
+    group.add_argument(
+        "--prompt-mode",
+        type=make_enum_parser(PromptMode),
+        default=None,
+        help=(
+            f"Prompt protocol ({format_enum_choices(PromptMode)}; "
+            "default: AUTO, which selects DIRECT for ZERO_SHOT and COT otherwise)."
+        ),
+    )
+    group.add_argument(
+        "--allow-ablation",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Allow non-canonical wrappers/components and label the run as an ablation.",
+    )
     group.add_argument(
         "--model",
         type=make_enum_parser(ModelName),
@@ -141,6 +170,12 @@ def _add_model_arguments(parser: argparse.ArgumentParser) -> None:
     defaults = _get_field_defaults(ModelConfig)
     group = parser.add_argument_group("Model configuration")
     group.add_argument(
+        "--model-revision",
+        type=str,
+        default=None,
+        help="Immutable HuggingFace model/tokenizer commit SHA (default: pinned per model).",
+    )
+    group.add_argument(
         "--quantization",
         type=make_enum_parser(QuantizationMode),
         default=None,
@@ -189,10 +224,22 @@ def _add_stepper_arguments(parser: argparse.ArgumentParser) -> None:
         help=f"Latent stepper sampling temperature ({_format_stepper_default('temperature', defaults)}).",
     )
     group.add_argument(
+        "--stepper-sampling-top-k",
+        type=int,
+        default=None,
+        help="Wide sampling top-k applied before top-p and concept truncation (default: 30).",
+    )
+    group.add_argument(
+        "--stepper-min-p",
+        type=float,
+        default=None,
+        help=f"Optional min-p filter before concept truncation (default: {defaults['min_p']}).",
+    )
+    group.add_argument(
         "--stepper-max-candidate-tokens",
         type=int,
         default=None,
-        help=f"Top-k candidate tokens for latent stepper ({_format_stepper_default('max_candidate_tokens', defaults)}).",
+        help=f"Maximum concept tokens after sampling filters ({_format_stepper_default('max_candidate_tokens', defaults)}).",
     )
     group.add_argument(
         "--stepper-cumulative-prob-threshold",
@@ -254,6 +301,18 @@ def _add_generation_arguments(parser: argparse.ArgumentParser) -> None:
         help=f"Explicit top-p threshold (default: {defaults['cumulative_prob_threshold']}).",
     )
     group.add_argument(
+        "--deterministic",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Request deterministic Torch kernels (default: true; warn-only for unsupported ops).",
+    )
+    group.add_argument(
+        "--min-p",
+        type=float,
+        default=None,
+        help=f"Minimum-probability sampling filter (default: {defaults['min_p']}).",
+    )
+    group.add_argument(
         "--seed",
         type=int,
         default=None,
@@ -263,7 +322,16 @@ def _add_generation_arguments(parser: argparse.ArgumentParser) -> None:
 
 def _add_forced_answer_arguments(parser: argparse.ArgumentParser) -> None:
     defaults = _get_field_defaults(ForcedAnswerConfig)
-    group = parser.add_argument_group("Forced answer exit hyperparameters")
+    group = parser.add_argument_group("Harness budget forced-answer (disabled by default)")
+    group.add_argument(
+        "--budget-forced-answer",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "Reserve answer tokens and inject the forced prefix near max_steps. "
+            "Disabled by default because it changes the algorithms' stopping behavior."
+        ),
+    )
     group.add_argument(
         "--forced-answer-inject-text",
         type=str,
@@ -282,6 +350,7 @@ def _add_policy_arguments(parser: argparse.ArgumentParser) -> None:
     soft_defaults = _get_field_defaults(SoftThinkingPolicyConfig)
     swi_defaults = _get_field_defaults(SwiReasoningPolicyConfig)
     selar_defaults = _get_field_defaults(SeLaRPolicyConfig)
+    cross_defaults = _get_field_defaults(CrossThinkingPolicyConfig)
     group = parser.add_argument_group("Policy-specific hyperparameters")
     group.add_argument(
         "--soft-thinking-entropy-threshold",
@@ -314,15 +383,110 @@ def _add_policy_arguments(parser: argparse.ArgumentParser) -> None:
         help=f"SwiReasoning convergence inject text (default: {swi_defaults['convergence_inject_text']!r}).",
     )
     group.add_argument(
+        "--swi-termination-inject-text",
+        type=str,
+        default=None,
+        help="SwiReasoning switch-count termination prefix (separate from budget forced answer).",
+    )
+    group.add_argument(
+        "--swi-termination-token-limit",
+        type=int,
+        default=None,
+        help=f"SwiReasoning switch-count answer budget (default: {swi_defaults['termination_token_limit']}).",
+    )
+    group.add_argument(
         "--selar-entropy-threshold",
         type=float,
         default=None,
         help=f"SeLaR normalized entropy threshold (default: {selar_defaults['entropy_threshold']}).",
     )
+    group.add_argument(
+        "--selar-topk",
+        type=int,
+        default=None,
+        help=f"Candidates used for SeLaR entropy/soft embedding (default: {selar_defaults['selar_topk']}).",
+    )
+    group.add_argument(
+        "--selar-generation-temperature",
+        type=float,
+        default=None,
+        help="Official-source entropy filter temperature (default: follows --temperature).",
+    )
+    group.add_argument(
+        "--selar-generation-top-k",
+        type=int,
+        default=None,
+        help="Official-source entropy filter top-k (default: follows --max-candidate-tokens).",
+    )
+    group.add_argument(
+        "--selar-generation-top-p",
+        type=float,
+        default=None,
+        help="Official-source entropy filter top-p (default: follows --cumulative-prob-threshold).",
+    )
+    group.add_argument(
+        "--selar-generation-min-p",
+        type=float,
+        default=None,
+        help="Official-source entropy filter min-p (default: follows --min-p).",
+    )
+    group.add_argument(
+        "--selar-think-end-control",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Enable the DeepSeek-specific think-end controller (disabled in both canonical profiles).",
+    )
+    group.add_argument(
+        "--cross-kl-threshold",
+        type=float,
+        default=None,
+        help=(
+            "Cross-Thinking latent->explicit threshold: switch when embedding KL "
+            f"is below this value (default: {cross_defaults['embedding_kl_threshold']})."
+        ),
+    )
+    group.add_argument(
+        "--cross-kl-temperature",
+        type=float,
+        default=None,
+        help=(
+            "Softmax temperature for projecting embeddings to vocabulary "
+            f"distributions (default: {cross_defaults['embedding_kl_temperature']})."
+        ),
+    )
+    group.add_argument(
+        "--cross-min-latent-steps",
+        type=int,
+        default=None,
+        help=f"Minimum latent steps before KL can exit (default: {cross_defaults['min_latent_steps']}).",
+    )
+    group.add_argument(
+        "--cross-max-latent-steps",
+        type=int,
+        default=None,
+        help="Optional maximum consecutive latent steps before forced explicit exit.",
+    )
+    group.add_argument(
+        "--cross-trigger-keywords",
+        type=str,
+        default=None,
+        help=(
+            "Comma-separated single-word tokens that trigger explicit->latent "
+            "after that token; omitted uses the documented default connector list."
+        ),
+    )
 
 
 def _add_execution_arguments(parser: argparse.ArgumentParser) -> None:
     group = parser.add_argument_group("Execution & storage paths")
+    group.add_argument(
+        "--rescore-only",
+        action="store_true",
+        help=(
+            "Re-parse and re-score stored generations without loading the model. "
+            "Input fingerprints must match the current dataset."
+        ),
+    )
     group.add_argument(
         "--limit",
         type=int,

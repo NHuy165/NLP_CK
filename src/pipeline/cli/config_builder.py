@@ -4,9 +4,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from src.pipeline.config.modules.enums import (
+    ImplementationProfile,
     LatentStepperName,
     PolicyName,
+    PromptMode,
     StepperWrapperName,
+)
+from src.pipeline.config.modules.cross_thinking_policy_config import (
+    CrossThinkingPolicyConfig,
 )
 from src.pipeline.config.modules.forced_answer_config import ForcedAnswerConfig
 from src.pipeline.config.modules.generation_config import GenerationConfig
@@ -40,10 +45,11 @@ class ExecutionOptions:
     run_dir: Path | None
     model_cache_dir: Path | None
     data_cache_dir: Path | None
+    rescore_only: bool = False
 
     def __post_init__(self) -> None:
-        if self.limit is not None:
-            assert self.limit >= 1
+        if self.limit is not None and self.limit < 1:
+            raise ValueError("--limit must be at least 1.")
 
 
 def build_pipeline_and_execution_options(
@@ -56,6 +62,7 @@ def build_pipeline_and_execution_options(
     model_config = _apply_overrides(
         ModelConfig(model_name=args.model),
         {
+            "model_revision": args.model_revision,
             "model_dtype": args.model_dtype,
             "prob_dtype": args.prob_dtype,
             "device_map": args.device_map,
@@ -76,6 +83,8 @@ def build_pipeline_and_execution_options(
         base_stepper_config,
         {
             "temperature": args.stepper_temperature,
+            "sampling_top_k": args.stepper_sampling_top_k,
+            "min_p": args.stepper_min_p,
             "max_candidate_tokens": args.stepper_max_candidate_tokens,
             "cumulative_prob_threshold": args.stepper_cumulative_prob_threshold,
             "gumbel_temperature": args.gumbel_temperature,
@@ -90,13 +99,16 @@ def build_pipeline_and_execution_options(
             "temperature": args.temperature,
             "max_candidate_tokens": args.max_candidate_tokens,
             "cumulative_prob_threshold": args.cumulative_prob_threshold,
+            "min_p": args.min_p,
             "seed": args.seed,
+            "deterministic": args.deterministic,
         },
     )
 
     forced_answer_config = _apply_overrides(
         ForcedAnswerConfig(),
         {
+            "enabled": args.budget_forced_answer,
             "inject_text": args.forced_answer_inject_text,
             "token_limit": args.forced_answer_token_limit,
         },
@@ -124,6 +136,8 @@ def build_pipeline_and_execution_options(
             "explicit_to_latent_window": args.swi_explicit_to_latent_window,
             "max_switch_count": args.swi_max_switch_count,
             "convergence_inject_text": args.swi_convergence_inject_text,
+            "termination_inject_text": args.swi_termination_inject_text,
+            "termination_token_limit": args.swi_termination_token_limit,
         },
     )
 
@@ -131,6 +145,46 @@ def build_pipeline_and_execution_options(
         SeLaRPolicyConfig(),
         {
             "entropy_threshold": args.selar_entropy_threshold,
+            "selar_topk": args.selar_topk,
+            "generation_temperature": (
+                args.selar_generation_temperature
+                if args.selar_generation_temperature is not None
+                else generation_config.temperature
+            ),
+            "generation_top_k": (
+                args.selar_generation_top_k
+                if args.selar_generation_top_k is not None
+                else generation_config.max_candidate_tokens
+            ),
+            "generation_top_p": (
+                args.selar_generation_top_p
+                if args.selar_generation_top_p is not None
+                else generation_config.cumulative_prob_threshold
+            ),
+            "generation_min_p": (
+                args.selar_generation_min_p
+                if args.selar_generation_min_p is not None
+                else generation_config.min_p
+            ),
+            "selar_think_end_control": args.selar_think_end_control,
+        },
+    )
+
+    cross_trigger_keywords = None
+    if args.cross_trigger_keywords is not None:
+        cross_trigger_keywords = tuple(
+            keyword.strip()
+            for keyword in args.cross_trigger_keywords.split(",")
+            if keyword.strip()
+        )
+    cross_thinking_config = _apply_overrides(
+        CrossThinkingPolicyConfig(),
+        {
+            "embedding_kl_threshold": args.cross_kl_threshold,
+            "embedding_kl_temperature": args.cross_kl_temperature,
+            "min_latent_steps": args.cross_min_latent_steps,
+            "max_latent_steps": args.cross_max_latent_steps,
+            "trigger_keywords": cross_trigger_keywords,
         },
     )
 
@@ -139,6 +193,11 @@ def build_pipeline_and_execution_options(
         policy_name=policy_name,
         stepper=stepper_config,
         benchmark_name=args.benchmark,
+        implementation_profile=(
+            args.implementation_profile or ImplementationProfile.PAPER
+        ),
+        prompt_mode=args.prompt_mode or PromptMode.AUTO,
+        allow_ablation=bool(args.allow_ablation),
         benchmark_subset=getattr(args, "benchmark_subset", None),
         benchmark_split=getattr(args, "benchmark_split", "test"),
         benchmark_domain=getattr(args, "domain", None),
@@ -149,6 +208,7 @@ def build_pipeline_and_execution_options(
         soft_thinking=soft_thinking_config,
         swireasoning=swireasoning_config,
         selar=selar_config,
+        cross_thinking=cross_thinking_config,
     )
 
     execution_options = ExecutionOptions(
@@ -157,6 +217,7 @@ def build_pipeline_and_execution_options(
         run_dir=args.run_dir,
         model_cache_dir=args.model_cache_dir,
         data_cache_dir=args.data_cache_dir,
+        rescore_only=bool(getattr(args, "rescore_only", False)),
     )
 
     return pipeline_config, execution_options
