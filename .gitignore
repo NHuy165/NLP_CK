@@ -210,6 +210,7 @@ tempCodeRunnerFile.py
 
 # Ruff stuff:
 .ruff_cache/
+.github/
 
 # PyPI configuration file
 .pypirc
@@ -227,3 +228,4 @@ structure.txt
 extract_code.py
 src_dump.txt
 outputs/
+paper/
