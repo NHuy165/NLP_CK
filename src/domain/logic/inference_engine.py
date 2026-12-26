@@ -15,6 +15,8 @@ from src.domain.ports.outbound.switching_policy import SwitchingPolicyOutboundPo
 
 
 class InferenceEngine(InferenceEngineInboundPort):
+    _MAX_RECENT_EXPLICIT_TOKENS = 32
+
     @dataclass
     class _GenerationSession:
         logits: DataPayload
@@ -25,6 +27,7 @@ class InferenceEngine(InferenceEngineInboundPort):
         cumulative_prob_threshold: float
         min_p: float = 0.0
         generated_ids: list[int] = field(default_factory=list)
+        recent_explicit_token_ids: list[int] = field(default_factory=list)
         latent_token_ids: list[int] = field(default_factory=list)
         injection_queue: list[int] = field(default_factory=list)
         current_mode: ThinkingMode | None = None
@@ -150,6 +153,7 @@ class InferenceEngine(InferenceEngineInboundPort):
             latent_representative_token_id=(
                 session.last_latent_representative_token_id
             ),
+            recent_explicit_token_ids=tuple(session.recent_explicit_token_ids),
         )
 
     def _record_decision_metadata(
@@ -178,6 +182,10 @@ class InferenceEngine(InferenceEngineInboundPort):
         state.current_mode = next_mode
         state.is_mode_switched = is_switched
         state.dwell_steps = session.dwell_steps
+        if next_mode == ThinkingMode.LATENT:
+            # Phrase matching must never combine explicit tokens across a
+            # latent block or an injected thinking boundary.
+            session.recent_explicit_token_ids.clear()
 
     def _record_step_entropy(
         self, mode: ThinkingMode, entropy: float, session: _GenerationSession
@@ -283,6 +291,9 @@ class InferenceEngine(InferenceEngineInboundPort):
 
     def _advance_with_token(self, token_id: int, session: _GenerationSession) -> bool:
         session.generated_ids.append(token_id)
+        session.recent_explicit_token_ids.append(token_id)
+        if len(session.recent_explicit_token_ids) > self._MAX_RECENT_EXPLICIT_TOKENS:
+            del session.recent_explicit_token_ids[: -self._MAX_RECENT_EXPLICIT_TOKENS]
         session.explicit_steps += 1
         if self.model.is_stop_token(token_id):
             session.stop_reason = "EOS"

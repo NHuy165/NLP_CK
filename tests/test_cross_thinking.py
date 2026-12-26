@@ -17,10 +17,15 @@ from src.outbound_adapters.models.huggingface_causal_lm_base import (
 from src.outbound_adapters.switching_policies.cross_thinking_policy import (
     CrossThinkingPolicy,
     resolve_cross_trigger_token_ids,
+    resolve_cross_trigger_token_sequences,
 )
 from src.pipeline.cli.argument_parser import build_argument_parser
 from src.pipeline.cli.config_builder import build_pipeline_and_execution_options
+from src.pipeline.config.modules.cross_thinking_policy_config import (
+    CrossThinkingPolicyConfig,
+)
 from src.pipeline.config.modules.enums import (
+    CrossTriggerPreset,
     ImplementationProfile,
     LatentStepperName,
     StepperWrapperName,
@@ -38,6 +43,7 @@ def state(
     mode: ThinkingMode | None,
     last_token_id: int | None,
     logits: list[float] | None = None,
+    recent_explicit_token_ids: tuple[int, ...] = (),
 ) -> StepState:
     values = logits or [0.0, 0.0]
     return StepState(
@@ -50,6 +56,7 @@ def state(
         is_mode_switched=False,
         dwell_steps=0,
         last_token_id=last_token_id,
+        recent_explicit_token_ids=recent_explicit_token_ids,
     )
 
 
@@ -93,6 +100,102 @@ class CrossTriggerResolutionTests(unittest.TestCase):
         ids = resolve_cross_trigger_token_ids(Model(), ("wait", "however", "also"))
         self.assertEqual(ids, frozenset({10, 11, 12, 14, 15, 16}))
         self.assertEqual(resolve_cross_trigger_token_ids(Model(), ()), frozenset())
+
+    def test_vietnamese_phrase_resolves_to_multiple_token_sequences(self) -> None:
+        class Tokenizer:
+            @staticmethod
+            def get_vocab():
+                return {
+                    "▁tuy": 20,
+                    "▁nhiên": 21,
+                    "tuy": 22,
+                    "nhiên": 23,
+                    "nhưng": 24,
+                    "nhưng,": 25,
+                    "Ġhowever": 26,
+                }
+
+        class Model:
+            tokenizer = Tokenizer()
+
+            @staticmethod
+            def encode_plain_tokens(text):
+                mapping = {
+                    "tuy nhiên": [20, 21],
+                    "Tuy nhiên": [22, 21],
+                    "TUY NHIÊN": [20, 23],
+                    " tuy nhiên": [20, 21],
+                    " tuy nhiên".capitalize(): [22, 21],
+                    "however": [26],
+                    "However": [26],
+                    "HOWEVER": [26],
+                    " however": [26],
+                    " however".capitalize(): [26],
+                    "nhưng": [24],
+                    "Nhưng": [24],
+                    "NHƯNG": [24],
+                    " nhưng": [24],
+                    " nhưng".capitalize(): [24],
+                }
+                return mapping.get(text, [999])
+
+            @staticmethod
+            def decode(ids):
+                mapping = {
+                    (20, 21): "tuy nhiên",
+                    (22, 21): "Tuy nhiên",
+                    (20, 23): "TUY NHIÊN",
+                    (24,): "nhưng",
+                    (26,): "however",
+                }
+                return mapping.get(tuple(ids), "không khớp")
+
+        sequences = resolve_cross_trigger_token_sequences(
+            Model(),
+            ("tuy nhiên", "nhưng", "however"),
+        )
+        self.assertIn((20, 21), sequences)
+        self.assertIn((22, 21), sequences)
+        self.assertIn((20, 23), sequences)
+        self.assertIn((24,), sequences)
+        self.assertIn((26,), sequences)
+        self.assertNotIn((20,), sequences)
+
+    def test_unicode_nfc_normalization_matches_decomposed_vietnamese(self) -> None:
+        decomposed = "tuy nhie\u0302n"
+        config = CrossThinkingPolicyConfig(
+            trigger_preset=CrossTriggerPreset.VI,
+            trigger_keywords=(decomposed,),
+        )
+        self.assertIn("tuy nhiên", config.effective_trigger_keywords())
+
+
+class CrossTriggerPresetTests(unittest.TestCase):
+    def test_default_preset_is_bilingual_with_vietnamese_and_english(self) -> None:
+        config = CrossThinkingPolicyConfig()
+        self.assertEqual(config.trigger_preset, CrossTriggerPreset.BILINGUAL)
+        keywords = config.effective_trigger_keywords()
+        self.assertIn("tuy nhiên", keywords)
+        self.assertIn("do đó", keywords)
+        self.assertIn("however", keywords)
+        self.assertIn("wait", keywords)
+
+    def test_preset_and_custom_phrase_are_combined(self) -> None:
+        config = CrossThinkingPolicyConfig(
+            trigger_preset=CrossTriggerPreset.VI,
+            trigger_keywords=("  Khoan   đã ", "custom phrase"),
+        )
+        keywords = config.effective_trigger_keywords()
+        self.assertIn("tuy nhiên", keywords)
+        self.assertIn("khoan đã", keywords)
+        self.assertIn("custom phrase", keywords)
+        self.assertNotIn("however", keywords)
+
+        disabled = CrossThinkingPolicyConfig(
+            trigger_preset=CrossTriggerPreset.NONE,
+            trigger_keywords=("only",),
+        )
+        self.assertEqual(disabled.effective_trigger_keywords(), ("only",))
 
 
 class CategoricalKLTests(unittest.TestCase):
@@ -163,6 +266,49 @@ class CrossThinkingPolicyTests(unittest.TestCase):
         self.assertEqual(trigger.mode, ThinkingMode.LATENT)
         self.assertEqual(trigger.action, StepAction.RUN_LATENT_STEPPER)
         self.assertEqual(trigger.metadata["transition_reason"], "CROSS_TRIGGER_TOKEN")
+
+    def test_multi_token_phrase_matches_only_as_suffix(self) -> None:
+        preview = PreviewStepper([1.0, 0.0])
+        policy = CrossThinkingPolicy(
+            data_ops=TorchDataOps(device="cpu", prob_dtype=torch.float32),
+            preview_stepper=preview,
+            vocab_projector=projector,
+            trigger_token_sequences=[(10, 20)],
+            think_end_token_id=9,
+            forced_answer_inject_token_ids=[],
+            forced_answer_token_limit=2,
+            embedding_kl_threshold=0.1,
+            embedding_kl_temperature=1.0,
+        )
+        partial = policy.decide(
+            state(
+                step=2,
+                mode=ThinkingMode.EXPLICIT,
+                last_token_id=10,
+                recent_explicit_token_ids=(10,),
+            )
+        )
+        self.assertEqual(partial.mode, ThinkingMode.EXPLICIT)
+        unrelated = policy.decide(
+            state(
+                step=3,
+                mode=ThinkingMode.EXPLICIT,
+                last_token_id=20,
+                recent_explicit_token_ids=(10, 30, 20),
+            )
+        )
+        self.assertEqual(unrelated.mode, ThinkingMode.EXPLICIT)
+        matched = policy.decide(
+            state(
+                step=4,
+                mode=ThinkingMode.EXPLICIT,
+                last_token_id=20,
+                recent_explicit_token_ids=(5, 10, 20),
+            )
+        )
+        self.assertEqual(matched.mode, ThinkingMode.LATENT)
+        self.assertEqual(matched.metadata["transition_reason"], "CROSS_TRIGGER_TOKEN")
+        self.assertEqual(policy.trigger_hit_count, 1)
 
     def test_low_kl_switches_to_explicit_and_high_kl_remains_latent(self) -> None:
         low_policy, _ = self.make_policy(preview_vector=[1.0, 0.0])
@@ -320,6 +466,75 @@ class CrossThinkingEngineAndModelTests(unittest.TestCase):
         self.assertIsNotNone(policy.last_kl_divergence)
         self.assertAlmostEqual(policy.last_kl_divergence, 0.0, places=7)
 
+    def test_phrase_buffer_resets_across_latent_block(self) -> None:
+        class SequenceModel(self.Model):
+            def __init__(self) -> None:
+                super().__init__()
+                self.token_call_index = 0
+                self.token_sequence = [1, 2, 3, 1, 2, 3]
+
+            @staticmethod
+            def logits_for(token_id: int):
+                logits = [-10.0, -10.0, -10.0, -10.0, -10.0]
+                logits[token_id] = 10.0
+                return payload(logits)
+
+            def forward_tokens(self, token_ids, past_context=None):
+                del token_ids, past_context
+                token_id = self.token_sequence[
+                    min(self.token_call_index, len(self.token_sequence) - 1)
+                ]
+                self.token_call_index += 1
+                return self.logits_for(token_id), TorchDataPayload(torch.tensor([0]))
+
+            def forward_embeds(self, token_embeds, past_context=None):
+                del token_embeds, past_context
+                self.forward_embed_calls += 1
+                return self.logits_for(3), TorchDataPayload(torch.tensor([0]))
+
+        class ActualStepper:
+            def __init__(self) -> None:
+                self.last_representative_token_id = None
+
+            def reset(self) -> None:
+                self.last_representative_token_id = None
+
+            def compute_next_embed(self, step_state):
+                step_state.latent_representative_token_id = None
+                return payload([1.0, 0.0])
+
+        policy = CrossThinkingPolicy(
+            data_ops=TorchDataOps(device="cpu", prob_dtype=torch.float32),
+            preview_stepper=PreviewStepper([1.0, 0.0]),
+            vocab_projector=projector,
+            trigger_token_sequences=[(1, 2), (2, 3)],
+            think_end_token_id=9,
+            forced_answer_inject_token_ids=[],
+            forced_answer_token_limit=2,
+            embedding_kl_threshold=0.1,
+            embedding_kl_temperature=1.0,
+        )
+        engine = InferenceEngine(
+            model=SequenceModel(),
+            data_ops=TorchDataOps(device="cpu", prob_dtype=torch.float32),
+            policy=policy,
+            latent_stepper=ActualStepper(),
+            think_end_text="</think>",
+        )
+        output = engine.generate(
+            GenerationInput(
+                prompt="q",
+                max_steps=5,
+                temperature=0.0,
+                max_candidate_tokens=1,
+                cumulative_prob_threshold=1.0,
+            )
+        )
+        self.assertEqual(output.explicit_to_latent_switches, 1)
+        self.assertEqual(output.latent_to_explicit_switches, 1)
+        self.assertEqual(output.latent_steps, 1)
+        self.assertEqual(policy.trigger_hit_count, 1)
+
     def test_cosine_vocabulary_projection(self) -> None:
         class DummyModel(HuggingFaceCausalLMBase):
             def __init__(self) -> None:
@@ -386,6 +601,13 @@ class CrossThinkingCliTests(unittest.TestCase):
             ("wait", "however", "thus"),
         )
         self.assertEqual(
+            config.cross_thinking.trigger_preset,
+            CrossTriggerPreset.BILINGUAL,
+        )
+        effective_keywords = config.cross_thinking.effective_trigger_keywords()
+        self.assertIn("tuy nhiên", effective_keywords)
+        self.assertIn("wait", effective_keywords)
+        self.assertEqual(
             config.stepper.wrapper_name, StepperWrapperName.NONE
         )
         self.assertEqual(
@@ -430,6 +652,31 @@ class CrossThinkingCliTests(unittest.TestCase):
         )
         self.assertIsInstance(engine.policy, CrossThinkingPolicy)
         self.assertIn(9, engine.policy.trigger_token_ids)
+
+    def test_cli_supports_vietnamese_preset_and_custom_phrase(self) -> None:
+        args = build_argument_parser().parse_args(
+            [
+                "--model",
+                "DEEPSEEK_R1_DISTILL_QWEN_1_5B",
+                "--policy",
+                "cross-thinking",
+                "--stepper",
+                "soft-thinking",
+                "--benchmark",
+                "VI_GSM8K",
+                "--cross-trigger-preset",
+                "vi",
+                "--cross-trigger-keywords",
+                "khoan đã, thử lại",
+            ]
+        )
+        config, _ = build_pipeline_and_execution_options(args)
+        self.assertEqual(config.cross_thinking.trigger_preset, CrossTriggerPreset.VI)
+        keywords = config.cross_thinking.effective_trigger_keywords()
+        self.assertIn("tuy nhiên", keywords)
+        self.assertIn("khoan đã", keywords)
+        self.assertIn("thử lại", keywords)
+        self.assertNotIn("however", keywords)
 
 
 if __name__ == "__main__":

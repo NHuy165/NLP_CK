@@ -1,5 +1,6 @@
 import re
-from collections.abc import Callable, Iterable
+import unicodedata
+from collections.abc import Callable, Iterable, Sequence
 
 from src.domain.data_structures.policy_decision import PolicyDecision
 from src.domain.data_structures.step_action import StepAction
@@ -11,38 +12,50 @@ from src.domain.ports.outbound.latent_stepper import LatentStepperOutboundPort
 from src.domain.ports.outbound.switching_policy import SwitchingPolicyOutboundPort
 
 
-def _normalize_token_text(token_text: str) -> str:
-    text = (
-        token_text.replace("Ġ", " ")
-        .replace("▁", " ")
-        .strip()
-    )
+def _normalize_surface_text(token_text: str) -> str:
+    text = unicodedata.normalize(
+        "NFC",
+        token_text.replace("Ġ", " ").replace("▁", " "),
+    ).strip()
     while text.startswith("##"):
         text = text[2:]
     text = re.sub(r"^[^\w]+|[^\w]+$", "", text, flags=re.UNICODE)
-    return text.casefold()
+    return " ".join(text.casefold().split())
 
 
-def resolve_cross_trigger_token_ids(
+def _normalize_keyword(keyword: str) -> str:
+    return " ".join(
+        unicodedata.normalize("NFC", keyword).strip().casefold().split()
+    )
+
+
+def resolve_cross_trigger_token_sequences(
     model: object,
     trigger_keywords: Iterable[str],
-) -> frozenset[int]:
-    """Resolve connector words to tokenizer token IDs.
+) -> tuple[tuple[int, ...], ...]:
+    """Resolve English/Vietnamese words and phrases into tokenizer sequences.
 
-    Tokenizers encode a word differently at sentence start and after a space
-    (e.g. ``wait`` and ``Ġwait``).  The vocabulary scan therefore matches the
-    normalized token surface form instead of encoding only one variant.
+    Single words are also searched against the tokenizer vocabulary to catch
+    casing and leading-space surface variants (``wait``, ``ĠWait``, ``▁wait``).
+    Multi-token phrases such as ``tuy nhiên`` are encoded in several casing and
+    spacing variants and verified by decoding back to the normalized phrase.
     """
-    keywords = {keyword.strip().casefold() for keyword in trigger_keywords if keyword.strip()}
+    keywords = {
+        normalized
+        for keyword in trigger_keywords
+        if (normalized := _normalize_keyword(keyword))
+    }
     if not keywords:
-        return frozenset()
-    token_ids: set[int] = set()
+        return ()
+    sequences: set[tuple[int, ...]] = set()
+    single_word_keywords = {keyword for keyword in keywords if " " not in keyword}
+
     tokenizer = getattr(model, "tokenizer", None)
     get_vocab = getattr(tokenizer, "get_vocab", None)
-    if callable(get_vocab):
+    if callable(get_vocab) and single_word_keywords:
         for token_text, token_id in get_vocab().items():
-            if _normalize_token_text(str(token_text)) in keywords:
-                token_ids.add(int(token_id))
+            if _normalize_surface_text(str(token_text)) in single_word_keywords:
+                sequences.add((int(token_id),))
 
     encode_plain_tokens = getattr(model, "encode_plain_tokens", None)
     decode = getattr(model, "decode", None)
@@ -56,12 +69,35 @@ def resolve_cross_trigger_token_ids(
                 f" {keyword.capitalize()}",
             }
             for variant in variants:
-                ids = list(encode_plain_tokens(variant))
-                if len(ids) != 1:
+                token_ids = tuple(int(token_id) for token_id in encode_plain_tokens(variant))
+                if not token_ids:
                     continue
-                if _normalize_token_text(str(decode(ids))) == keyword:
-                    token_ids.add(int(ids[0]))
-    return frozenset(token_ids)
+                decoded = _normalize_surface_text(str(decode(list(token_ids))))
+                if decoded == keyword:
+                    sequences.add(token_ids)
+
+    return tuple(
+        sorted(
+            sequences,
+            key=lambda sequence: (-len(sequence), sequence),
+        )
+    )
+
+
+def resolve_cross_trigger_token_ids(
+    model: object,
+    trigger_keywords: Iterable[str],
+) -> frozenset[int]:
+    """Backward-compatible single-token resolver.
+
+    Multi-token phrases are ignored by this legacy API; use
+    :func:`resolve_cross_trigger_token_sequences` for full phrase support.
+    """
+    return frozenset(
+        sequence[0]
+        for sequence in resolve_cross_trigger_token_sequences(model, trigger_keywords)
+        if len(sequence) == 1
+    )
 
 
 class CrossThinkingPolicy(SwitchingPolicyOutboundPort):
@@ -73,7 +109,8 @@ class CrossThinkingPolicy(SwitchingPolicyOutboundPort):
         data_ops: DataOpsOutboundPort,
         preview_stepper: LatentStepperOutboundPort,
         vocab_projector: Callable[[DataPayload], DataPayload],
-        trigger_token_ids: Iterable[int],
+        trigger_token_sequences: Iterable[Sequence[int]] = (),
+        trigger_token_ids: Iterable[int] = (),
         think_end_token_id: int | None,
         forced_answer_inject_token_ids: list[int],
         forced_answer_token_limit: int,
@@ -96,7 +133,26 @@ class CrossThinkingPolicy(SwitchingPolicyOutboundPort):
         self.data_ops = data_ops
         self.preview_stepper = preview_stepper
         self.vocab_projector = vocab_projector
-        self.trigger_token_ids = frozenset(int(token_id) for token_id in trigger_token_ids)
+        normalized_sequences: set[tuple[int, ...]] = set()
+        for sequence in trigger_token_sequences:
+            token_sequence = tuple(int(token_id) for token_id in sequence)
+            if not token_sequence:
+                raise ValueError("Trigger token sequences must not be empty.")
+            normalized_sequences.add(token_sequence)
+        for token_id in trigger_token_ids:
+            normalized_sequences.add((int(token_id),))
+        self.trigger_token_sequences = tuple(
+            sorted(normalized_sequences, key=lambda sequence: (-len(sequence), sequence))
+        )
+        self.trigger_token_ids = frozenset(
+            sequence[0]
+            for sequence in self.trigger_token_sequences
+            if len(sequence) == 1
+        )
+        self.max_trigger_sequence_length = max(
+            (len(sequence) for sequence in self.trigger_token_sequences),
+            default=0,
+        )
         self.think_end_token_id = think_end_token_id
         self.forced_answer_inject_token_ids = list(forced_answer_inject_token_ids)
         self.forced_answer_token_limit = forced_answer_token_limit
@@ -113,6 +169,7 @@ class CrossThinkingPolicy(SwitchingPolicyOutboundPort):
         self.last_input_embedding: DataPayload | None = None
         self.latent_block_steps = 0
         self.last_kl_divergence: float | None = None
+        self.trigger_hit_count = 0
         self.has_exited_thinking = False
         self.has_forced_budget_exit = False
 
@@ -121,6 +178,7 @@ class CrossThinkingPolicy(SwitchingPolicyOutboundPort):
         self.last_input_embedding = None
         self.latent_block_steps = 0
         self.last_kl_divergence = None
+        self.trigger_hit_count = 0
         self.has_exited_thinking = False
         self.has_forced_budget_exit = False
 
@@ -161,11 +219,12 @@ class CrossThinkingPolicy(SwitchingPolicyOutboundPort):
         if state.current_mode is None or state.current_mode == ThinkingMode.EXPLICIT:
             if (
                 state.current_mode == ThinkingMode.EXPLICIT
-                and state.last_token_id in self.trigger_token_ids
+                and self._matches_trigger(state)
             ):
                 self.last_input_embedding = None
                 self.latent_block_steps = 0
                 self.last_kl_divergence = None
+                self.trigger_hit_count += 1
                 return PolicyDecision(
                     mode=ThinkingMode.LATENT,
                     action=StepAction.RUN_LATENT_STEPPER,
@@ -175,6 +234,23 @@ class CrossThinkingPolicy(SwitchingPolicyOutboundPort):
             return self._explicit_sample()
 
         return self._decide_latent(state)
+
+    def _matches_trigger(self, state: StepState) -> bool:
+        if not self.trigger_token_sequences:
+            return False
+        history = tuple(state.recent_explicit_token_ids)
+        if not history and state.last_token_id is not None:
+            # Keep manually constructed StepStates and single-token callers
+            # backward-compatible when the engine history field is absent.
+            history = (state.last_token_id,)
+        for sequence in self.trigger_token_sequences:
+            sequence_length = len(sequence)
+            if (
+                sequence_length <= len(history)
+                and history[-sequence_length:] == sequence
+            ):
+                return True
+        return False
 
     def _decide_latent(self, state: StepState) -> PolicyDecision:
         if self.last_input_embedding is None:

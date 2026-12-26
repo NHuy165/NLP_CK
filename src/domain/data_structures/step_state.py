@@ -17,6 +17,7 @@ class StepState:
     last_token_id: int | None
     latent_representative_token_id: int | None = None
     normalized_entropy: float | None = None
+    recent_explicit_token_ids: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         if self.current_mode is None and self.step != 1:
