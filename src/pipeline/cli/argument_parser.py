@@ -6,6 +6,7 @@ from typing import Any
 from src.pipeline.cli.enum_parser import format_enum_choices, make_enum_parser
 from src.pipeline.config.modules.enums import (
     BenchmarkName,
+    CrossTriggerPreset,
     ImplementationProfile,
     LatentStepperName,
     ModelName,
@@ -467,12 +468,21 @@ def _add_policy_arguments(parser: argparse.ArgumentParser) -> None:
         help="Optional maximum consecutive latent steps before forced explicit exit.",
     )
     group.add_argument(
+        "--cross-trigger-preset",
+        type=make_enum_parser(CrossTriggerPreset),
+        default=None,
+        help=(
+            "Connector preset for Cross-Thinking (bilingual, vi, en, none; "
+            "default: bilingual)."
+        ),
+    )
+    group.add_argument(
         "--cross-trigger-keywords",
         type=str,
         default=None,
         help=(
-            "Comma-separated single-word tokens that trigger explicit->latent "
-            "after that token; omitted uses the documented default connector list."
+            "Comma-separated extra trigger words/phrases appended to the selected "
+            "preset (phrases may contain spaces)."
         ),
     )
 

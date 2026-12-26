@@ -184,6 +184,7 @@ def build_pipeline_and_execution_options(
             "embedding_kl_temperature": args.cross_kl_temperature,
             "min_latent_steps": args.cross_min_latent_steps,
             "max_latent_steps": args.cross_max_latent_steps,
+            "trigger_preset": args.cross_trigger_preset,
             "trigger_keywords": cross_trigger_keywords,
         },
     )

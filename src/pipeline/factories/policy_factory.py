@@ -8,7 +8,7 @@ from src.outbound_adapters.models.huggingface_causal_lm_base import (
 )
 from src.outbound_adapters.switching_policies.cross_thinking_policy import (
     CrossThinkingPolicy,
-    resolve_cross_trigger_token_ids,
+    resolve_cross_trigger_token_sequences,
 )
 from src.outbound_adapters.switching_policies.math_symbol_tokens import (
     resolve_math_symbol_token_ids,
@@ -185,9 +185,9 @@ def build_switching_policy(
             data_ops=data_ops,
             preview_stepper=preview_stepper,
             vocab_projector=projector,
-            trigger_token_ids=resolve_cross_trigger_token_ids(
+            trigger_token_sequences=resolve_cross_trigger_token_sequences(
                 model,
-                cross.trigger_keywords,
+                cross.effective_trigger_keywords(),
             ),
             think_end_token_id=resolve_single_token_id(
                 model,

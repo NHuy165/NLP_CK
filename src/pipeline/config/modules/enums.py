@@ -12,6 +12,13 @@ class PromptMode(str, Enum):
     COT = "COT"
 
 
+class CrossTriggerPreset(str, Enum):
+    BILINGUAL = "BILINGUAL"
+    VI = "VI"
+    EN = "EN"
+    NONE = "NONE"
+
+
 class ModelName(str, Enum):
     DEEPSEEK_R1_DISTILL_QWEN_1_5B = "DEEPSEEK_R1_DISTILL_QWEN_1_5B"
     DEEPSEEK_R1_DISTILL_QWEN_7B = "DEEPSEEK_R1_DISTILL_QWEN_7B"
